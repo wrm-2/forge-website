@@ -12,12 +12,11 @@ The first Windows desktop application for FORGE. This is currently a branded sta
 
 The app is wired to Supabase Auth:
 - Google sign-in opens the system browser and uses OAuth authorization-code + PKCE. Google handles the account chooser.
-- Email sign-in sends a real one-time code through Supabase Auth and verifies it with Supabase.
-- The app does not generate or display the real code itself.
+- Email sign-in sends a Supabase magic link. FORGE receives the browser callback and verifies the returned session with Supabase.
 - Access and refresh tokens are kept in memory only for the current FORGE process. Persistent sign-in and automatic token refresh are not implemented.
 - No Google client secret, SMTP password, Supabase secret key, or service-role key is included in the desktop app.
 
-**Real sign-in needs one-time setup.** Create a Supabase project, then add its Project URL and publishable key to `%LOCALAPPDATA%\FORGE\auth-settings.json`. Configure Google only if you want Google sign-in. For email, Supabase's built-in testing mailer is limited to authorized organization addresses; custom SMTP is needed to email other users. Follow the [beginner setup guide](AUTH_SETUP.md).
+**Real sign-in needs one-time setup.** Create a Supabase project, then add its Project URL and publishable key to `%LOCALAPPDATA%\FORGE\auth-settings.json`. Configure Google only if you want Google sign-in. For email, Supabase's built-in testing mailer is limited to authorized organization addresses; custom SMTP is needed to email other users. Leave custom SMTP disabled for the first test. Supabase's default mailer only sends to authorized organization addresses and has a low rate limit. Follow the [beginner setup guide](AUTH_SETUP.md).
 
 ## Windows installer
 
