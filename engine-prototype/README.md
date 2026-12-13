@@ -33,7 +33,7 @@ Keep user projects/settings outside the application install folder. The future a
 
 The output installer is ../dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe.
 
-The GitHub Actions workflow builds the app, compiles the installer, installs it on a Windows runner, verifies launch and shortcuts, tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
+The GitHub Actions workflow builds the app, compiles the installer, installs it on a Windows runner, verifies shortcuts and uninstall registration, attempts a GUI launch (which may be unavailable in a hosted non-interactive session), tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
 
 ## Engine status
 
