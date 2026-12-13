@@ -35,7 +35,7 @@ AlwaysRestart=no
 VersionInfoCompany=FORGE Project
 VersionInfoDescription=FORGE installer test package
 VersionInfoProductName=FORGE Installer Test
-VersionInfoProductVersion={#AppVersion}
+VersionInfoProductVersion={#AppVersionNumeric}
 VersionInfoVersion={#AppVersionNumeric}
 
 [Languages]
