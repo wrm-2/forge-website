@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Net.Mail;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,8 +9,6 @@ namespace Forge.Desktop;
 
 public partial class MainWindow : Window
 {
-    private readonly ForgeAuthService _authService = new();
-    private string _pendingEmail = string.Empty;
     private FrameworkElement _errorReturnPanel;
 
     public MainWindow()
@@ -51,7 +48,7 @@ public partial class MainWindow : Window
         EmailInput.Focus();
     }
 
-    private async void SendCode_Click(object sender, RoutedEventArgs e)
+    private async void SendSignInLink_Click(object sender, RoutedEventArgs e)
     {
         var email = EmailInput.Text.Trim();
         if (!IsValidEmail(email))
@@ -65,24 +62,15 @@ public partial class MainWindow : Window
         if (!EnsureAuthConfigured(EmailEntryPanel))
             return;
 
-        _pendingEmail = email;
         EmailEntryError.Visibility = Visibility.Collapsed;
 
         try
         {
-            await RunWithProgressAsync(
-                "Sending a secure sign-in code to your inbox.",
-                async () =>
-                {
-                    await _authService.SendEmailCodeAsync(_pendingEmail);
-                    return true;
-                });
+            var user = await RunWithProgressAsync(
+                $"A sign-in link is being sent to {email}. Open the link from your inbox in your browser. Keep FORGE open until sign-in finishes.",
+                () => _authService.SignInWithEmailLinkAsync(email));
 
-            EmailSentMessage.Text = $"We've sent a six-digit sign-in code to {_pendingEmail}. Check your inbox and enter it below.";
-            VerificationCodeInput.Text = string.Empty;
-            VerificationError.Visibility = Visibility.Collapsed;
-            ShowPanel(EmailCodePanel);
-            VerificationCodeInput.Focus();
+            ShowSuccess(user);
         }
         catch (Exception ex)
         {
@@ -90,41 +78,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void VerifyCode_Click(object sender, RoutedEventArgs e)
-    {
-        var code = VerificationCodeInput.Text.Trim();
-        if (code.Length != 6 || !IsSixDigitCode(code))
-        {
-            VerificationError.Text = "Enter the six-digit code from your email.";
-            VerificationError.Visibility = Visibility.Visible;
-            VerificationCodeInput.Focus();
-            return;
-        }
-
-        try
-        {
-            var user = await RunWithProgressAsync(
-                "Verifying your email code with FORGE.",
-                () => _authService.VerifyEmailCodeAsync(_pendingEmail, code));
-
-            ShowSuccess(user);
-        }
-        catch (Exception ex)
-        {
-            VerificationError.Text = ex.Message;
-            VerificationError.Visibility = Visibility.Visible;
-            VerificationCodeInput.Focus();
-            ShowPanel(EmailCodePanel);
-        }
-    }
-
     private void BackToMethods_Click(object sender, RoutedEventArgs e) => ShowPanel(SignInPanel);
-
-    private void BackToEmail_Click(object sender, RoutedEventArgs e)
-    {
-        ShowPanel(EmailEntryPanel);
-        EmailInput.Focus();
-    }
 
     private void BackFromError_Click(object sender, RoutedEventArgs e) => ShowPanel(_errorReturnPanel);
 
@@ -201,23 +155,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private static bool IsSixDigitCode(string value)
-    {
-        foreach (char character in value)
-        {
-            if (character < '0' || character > '9')
-                return false;
-        }
-
-        return true;
-    }
-
     private void ShowPanel(FrameworkElement panel)
     {
         WelcomePanel.Visibility = Visibility.Collapsed;
         SignInPanel.Visibility = Visibility.Collapsed;
         EmailEntryPanel.Visibility = Visibility.Collapsed;
-        EmailCodePanel.Visibility = Visibility.Collapsed;
         ProgressPanel.Visibility = Visibility.Collapsed;
         SuccessPanel.Visibility = Visibility.Collapsed;
         AuthErrorPanel.Visibility = Visibility.Collapsed;
