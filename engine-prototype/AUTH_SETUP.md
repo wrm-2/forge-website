@@ -158,6 +158,7 @@ When this part is complete, restart FORGE and choose **Continue with Google**. Y
 - **Email link never arrives** — make sure custom SMTP is off and that the recipient address is authorized for your Supabase organization. The built-in test mailer does not send to arbitrary addresses.
 - **Google says redirect URI mismatch** — compare the Google client's Authorized redirect URI with the callback shown on the Supabase Google provider page. They must match exactly.
 - **Google says access denied** — check that the Google account you selected was added under Google Auth Platform → Audience → Test users while the app is in Testing.
+- **"Unsupported provider: provider is not enabled"** — Google sign-in is still off in Supabase. Complete Part 4, enable the Google provider, and save the Google OAuth Client ID and Client Secret in Supabase. Do not put the Client Secret in FORGE or GitHub.
 - **Browser sign-in succeeds but FORGE shows an error** — check that `http://127.0.0.1:*/auth/callback/` is in Supabase's Redirect URLs list, including the final slash.
 
 ## What is and is not finished in this preview
