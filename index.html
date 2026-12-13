@@ -62,6 +62,7 @@
     .nav { display: flex; gap: 28px; align-items: center; color: var(--gray); font: 10px/1 var(--mono); letter-spacing: .1em; }
     .nav a:hover { color: var(--white); }
     .nav .github { color: var(--white); }
+    .nav .downloads-link { color: var(--white); border-bottom: 1px solid #7c858f; padding-bottom: 5px; }
 
     .hero {
       padding: 82px 0 64px;
@@ -111,6 +112,29 @@
       font-size: clamp(16px, 1.8vw, 19px);
       line-height: 1.65;
     }
+    .hero-builds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 27px;
+      max-width: 590px;
+    }
+    .build-link {
+      min-width: 190px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 13px;
+      border: 1px solid var(--line-strong);
+      background: rgba(12, 14, 17, .58);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .build-link:hover { border-color: #8d96a0; background: rgba(255,255,255,.035); }
+    .build-platform { color: #e2e6ea; font: 10px/1 var(--mono); letter-spacing: .09em; }
+    .build-state { color: var(--dim); font: 9px/1 var(--mono); letter-spacing: .07em; white-space: nowrap; }
+    .build-arrow { margin-left: 5px; color: #b9c0c7; }
     .hero-meta {
       border-top: 1px solid var(--line-strong);
       align-self: stretch;
@@ -151,17 +175,19 @@
     .phase-copy { margin: 0; max-width: 440px; color: var(--gray); font-size: 13px; line-height: 1.75; }
 
     .release {
-      display: flex; align-items: center; justify-content: space-between; gap: 28px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
       padding: 25px 0 0; border-top: 1px solid var(--line-strong);
     }
     .release-title { margin: 0 0 7px; font-size: 17px; font-weight: 620; }
     .release-copy { margin: 0; color: var(--gray); font-size: 13px; line-height: 1.7; }
-    .download {
-      min-height: 46px; padding: 0 17px; flex: 0 0 auto;
-      border: 1px solid #3d444d; background: transparent; color: #8e98a3;
-      font: 10px var(--mono); letter-spacing: .07em; cursor: not-allowed;
+    .release-platform {
+      min-height: 74px; padding: 14px 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.015);
     }
-    .download:disabled { opacity: 1; }
+    .release-platform strong { font: 11px/1 var(--mono); letter-spacing: .08em; font-weight: 500; }
+    .release-platform span { color: var(--dim); font: 9px/1.4 var(--mono); letter-spacing: .06em; }
     footer {
       margin-top: 28px; padding: 22px 0 28px;
       border-top: 1px solid var(--line-strong);
@@ -188,7 +214,9 @@
       .meta-row { padding: 11px 0; }
       .phase { grid-template-columns: 1fr; gap: 22px; }
       .phase-block + .phase-block { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; }
-      .release { align-items: flex-start; flex-direction: column; }
+      .release { grid-template-columns: 1fr; }
+      .hero-builds { gap: 8px; }
+      .build-link { flex: 1 1 190px; }
       .system-row { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; }
       .system-description, .system-status { grid-column: 2; }
       .system-status { margin-top: 0; }
@@ -203,6 +231,7 @@
       <span class="wordmark">FORGE<small>ENGINE PROJECT</small></span>
     </a>
     <nav class="nav" aria-label="Main navigation">
+      <a class="downloads-link" href="#downloads">DOWNLOADS</a>
       <a href="#project">PROJECT</a>
       <a href="#development">DEVELOPMENT</a>
       <a class="github" href="https://github.com/wrm-2/forge-website" target="_blank" rel="noopener">GITHUB ↗</a>
@@ -215,6 +244,16 @@
         <div class="eyebrow">INDEPENDENT SOFTWARE PROJECT&nbsp; / &nbsp;001</div>
         <h1 id="page-title">FORGE</h1>
         <p class="hero-sub">A general-purpose 3D game engine in early development. The project is focused on building a standalone editor and runtime for creating games.</p>
+        <div class="hero-builds" aria-label="Available FORGE builds">
+          <a class="build-link" href="#downloads">
+            <span class="build-platform">WINDOWS <span class="build-arrow">↗</span></span>
+            <span class="build-state">COMING SOON</span>
+          </a>
+          <a class="build-link" href="#downloads">
+            <span class="build-platform">LINUX <span class="build-arrow">↗</span></span>
+            <span class="build-state">COMING SOON</span>
+          </a>
+        </div>
       </div>
       <aside class="hero-meta" aria-label="Project information">
         <div class="meta-row">
@@ -298,15 +337,20 @@
 
     <div class="rule"></div>
 
-    <section class="section">
+    <section id="downloads" class="section">
       <div class="section-label"><span>04 / RELEASES</span>DOWNLOADS</div>
       <div class="section-content">
-        <div class="release">
-          <div>
-            <p class="release-title">No public builds yet.</p>
-            <p class="release-copy">Windows and Linux downloads will be listed here when a build is ready for testing.</p>
+        <h2>No public builds yet.</h2>
+        <p class="body-copy">Builds will appear here as soon as they are ready for testing. The platform shortcuts beside the FORGE title will point directly to the latest release.</p>
+        <div class="release" aria-label="Build availability">
+          <div class="release-platform">
+            <strong>WINDOWS</strong>
+            <span>NO BUILD PUBLISHED</span>
           </div>
-          <button class="download" type="button" disabled>WINDOWS BUILD&nbsp; / &nbsp;NOT AVAILABLE</button>
+          <div class="release-platform">
+            <strong>LINUX</strong>
+            <span>NO BUILD PUBLISHED</span>
+          </div>
         </div>
       </div>
     </section>
