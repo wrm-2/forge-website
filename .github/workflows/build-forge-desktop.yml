@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-test-installer:
@@ -134,3 +134,18 @@ jobs:
           path: dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish FORGE Windows preview release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-preview
+          name: FORGE 0.1.0 Preview
+          body: |
+            FORGE Windows desktop preview installer.
+            Installs the startup application, creates a desktop shortcut, registers an uninstaller, and offers to launch FORGE on completion.
+            This is an early desktop shell preview; engine and editor features are still in development.
+          draft: false
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe
