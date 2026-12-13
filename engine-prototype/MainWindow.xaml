@@ -18,12 +18,22 @@
 
         <!-- User-supplied monochrome 3D artwork. -->
         <Grid Grid.Column="0" Background="#0D1013" ClipToBounds="True">
+            <!-- Subdued full-bleed backdrop keeps the panel filled without cropping the main artwork. -->
             <Image Source="pack://application:,,,/Assets/forge-startup-artwork.jpg"
                    Stretch="UniformToFill"
+                   Opacity="0.20"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   IsHitTestVisible="False" />
+            <Rectangle Fill="#A6090C0F" IsHitTestVisible="False" />
+            <!-- The foreground image stays fully visible and centered. -->
+            <Image Source="pack://application:,,,/Assets/forge-startup-artwork.jpg"
+                   Stretch="Uniform"
+                   Margin="18,28,18,28"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
-                   RenderOptions.BitmapScalingMode="HighQuality" />
-            <Rectangle Fill="#2606090C" IsHitTestVisible="False" />
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   SnapsToDevicePixels="True"
+                   IsHitTestVisible="False" />
             <Rectangle IsHitTestVisible="False">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
