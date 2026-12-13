@@ -1,0 +1,12 @@
+FORGE — INSTALLER TEST
+======================
+
+This file confirms that the FORGE Windows installer copied a real file
+onto this computer.
+
+This is a test installer only. It does not contain the FORGE game engine,
+editor, runtime, or production assets.
+
+Test package version: 0.1.0-test
+
+You can safely uninstall this test package from Windows Settings > Apps.
