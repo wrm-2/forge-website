@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FORGE Engine</title>
+  <meta name="description" content="FORGE is a general-purpose 3D game engine in development.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d10;
+      --panel: #11151b;
+      --line: #252c35;
+      --muted: #9aa5b2;
+      --text: #f3f5f7;
+      --accent: #d8e0e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 12%, rgba(95,117,139,.16), transparent 43%),
+        var(--bg);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header {
+      height: 78px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .16em; }
+    .mark {
+      width: 30px; height: 30px; border: 2px solid #dce3e9;
+      transform: rotate(45deg); position: relative;
+    }
+    .mark:after { content: ""; position: absolute; inset: 6px; border: 1px solid #8794a2; }
+    nav { color: var(--muted); font-size: 13px; }
+    main { padding: 112px 0 90px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px;
+      color: #bac4ce; font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #c5a36b; }
+    h1 { margin: 25px 0 12px; font-size: clamp(48px, 9vw, 88px); line-height: 1; letter-spacing: -.075em; }
+    .sub { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: 17px; }
+    .download {
+      margin-top: 34px; min-height: 56px; padding: 0 25px; border: 1px solid #e2e8ee;
+      border-radius: 7px; background: #e2e8ee; color: #101419;
+      font-size: 12px; font-weight: 800; letter-spacing: .11em; cursor: pointer;
+      transition: transform .15s, background .15s;
+    }
+    .download:hover { transform: translateY(-2px); background: white; }
+    .small { margin-top: 12px; color: #778391; font-size: 12px; }
+    .status {
+      display: none; width: min(470px, 100%); margin: 22px auto 0; padding: 13px 16px;
+      border: 1px solid var(--line); border-radius: 7px; background: var(--panel);
+      color: #c4cdd6; font-size: 13px;
+    }
+    .features {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-top: 95px; text-align: left;
+    }
+    .feature { padding: 22px; border: 1px solid var(--line); border-radius: 9px; background: rgba(17,21,27,.72); }
+    .feature b { display: block; margin-bottom: 6px; font-size: 14px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer {
+      padding: 22px 0; border-top: 1px solid rgba(255,255,255,.07);
+      color: #687482; font-size: 12px; display: flex; justify-content: space-between; gap: 16px;
+    }
+    @media (max-width: 650px) {
+      main { padding: 78px 0 65px; }
+      .features { grid-template-columns: 1fr; margin-top: 65px; }
+      nav { display: none; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand"><span class="mark" aria-hidden="true"></span><span>FORGE</span></div>
+    <nav>GENERAL-PURPOSE 3D GAME ENGINE</nav>
+  </header>
+
+  <main class="wrap">
+    <div class="eyebrow"><span class="dot"></span> IN DEVELOPMENT</div>
+    <h1>Build without limits.</h1>
+    <p class="sub">A general-purpose 3D game engine with a custom editor, flexible tools and a focus on performance. FORGE is currently in early development.</p>
+    <button class="download" id="downloadButton">DOWNLOAD WINDOWS FOR FORGE</button>
+    <div class="small">Windows build · Not available yet</div>
+    <div class="status" id="status" role="status" aria-live="polite">
+      The FORGE installer is not ready yet. This button will download the Windows setup file once the first build has been created.
+    </div>
+
+    <section class="features" aria-label="Planned features">
+      <article class="feature">
+        <b>Custom 3D editor</b>
+        <p>A scene viewport, hierarchy, inspector and asset browser in one workspace.</p>
+      </article>
+      <article class="feature">
+        <b>Flexible engine core</b>
+        <p>Rendering, physics, audio and scripting designed as separate systems.</p>
+      </article>
+      <article class="feature">
+        <b>Windows + Linux</b>
+        <p>Built with cross-platform development in mind from the beginning.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 FORGE Engine · Independent project</span>
+    <span>Early development · Version 0.0.1 planned</span>
+  </footer>
+
+  <script>
+    document.getElementById("downloadButton").addEventListener("click", function () {
+      document.getElementById("status").style.display = "block";
+    });
+  </script>
+</body>
+</html>
