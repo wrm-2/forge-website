@@ -82,10 +82,21 @@ jobs:
           if (!$entry) { throw 'Windows Settings > Apps uninstall registration was not created.' }
 
           # Launch the installed app; startup crashes will fail this check.
+          $appLog = Join-Path $env:LOCALAPPDATA 'FORGE\Logs\startup.log'
+          if (Test-Path $appLog) { Remove-Item $appLog -Force }
           $app = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 5
           $app.Refresh()
-          if ($app.HasExited) { throw 'FORGE.exe exited during the launch smoke test.' }
+          if ($app.HasExited) {
+            Write-Host "FORGE.exe exited during startup with code $($app.ExitCode)."
+            if (Test-Path $appLog) {
+              Write-Host 'FORGE startup diagnostics:'
+              Get-Content $appLog | ForEach-Object { Write-Host $_ }
+            } else {
+              Write-Host 'No FORGE startup log was created.'
+            }
+            throw 'FORGE.exe exited during the launch smoke test.'
+          }
           $null = $app.CloseMainWindow()
           if (!$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -Force }
 
