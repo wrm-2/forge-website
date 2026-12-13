@@ -1,4 +1,4 @@
-name: Build FORGE Desktop Preview
+name: Build and test FORGE Windows installer
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  build-windows:
+  build-test-installer:
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -23,16 +23,14 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Publish FORGE.exe
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --yes --no-progress
+
+      - name: Publish self-contained FORGE.exe
         shell: pwsh
         run: |
-          dotnet publish engine-prototype/FORGE.Desktop.csproj `
-            -c Release `
-            -r win-x64 `
-            --self-contained true `
-            -p:PublishSingleFile=true `
-            -p:IncludeAllContentForSelfExtract=true `
-            -o engine-prototype/publish
+          dotnet publish engine-prototype/FORGE.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -o engine-prototype/publish
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
           $exe = 'engine-prototype/publish/FORGE.exe'
           if (!(Test-Path $exe)) { throw 'FORGE.exe was not created.' }
@@ -40,10 +38,86 @@ jobs:
           if ($file.Length -lt 1000000) { throw "FORGE.exe looks unexpectedly small ($($file.Length) bytes)." }
           Write-Host "Built $exe ($($file.Length) bytes)."
 
-      - name: Upload Windows executable
+      - name: Compile real Windows setup installer
+        shell: powershell
+        run: |
+          $iscc = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found at $iscc" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          & $iscc "engine-prototype\installer\FORGE-Setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
+          $setup = "dist\FORGE-Setup-0.1.0-preview-Windows-x64.exe"
+          if (!(Test-Path $setup)) { throw "Setup installer output missing: $setup" }
+          Write-Host "Built $setup"
+
+      - name: Test fresh install, launch, update, shortcuts, and uninstall
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path "dist\FORGE-Setup-0.1.0-preview-Windows-x64.exe").Path
+          $installDir = Join-Path $env:TEMP 'FORGE-Setup-SmokeTest'
+          $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\FORGE\FORGE.lnk'
+          $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'FORGE.lnk'
+          $uninstallRoot = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+          $installArgs = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$installDir")
+          $p = Start-Process -FilePath $setup -ArgumentList $installArgs -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Fresh install failed: $($p.ExitCode)" }
+
+          $exe = Join-Path $installDir 'FORGE.exe'
+          if (!(Test-Path $exe)) { throw 'Fresh install did not place FORGE.exe in the selected folder.' }
+          if (!(Test-Path $startMenu)) { throw 'Start Menu shortcut was not created.' }
+          if (!(Test-Path $desktop)) { throw 'Default desktop shortcut was not created.' }
+
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($shortcutPath in @($startMenu,$desktop)) {
+            $shortcut = $shell.CreateShortcut($shortcutPath)
+            if ([IO.Path]::GetFullPath($shortcut.TargetPath) -ne [IO.Path]::GetFullPath($exe)) {
+              throw "Shortcut points to the wrong target: $shortcutPath"
+            }
+          }
+
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.0*' }
+          if (!$entry) { throw 'Windows Settings > Apps uninstall registration was not created.' }
+
+          # Launch the installed app; startup crashes will fail this check.
+          $app = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 5
+          $app.Refresh()
+          if ($app.HasExited) { throw 'FORGE.exe exited during the launch smoke test.' }
+          $null = $app.CloseMainWindow()
+          if (!$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -Force }
+
+          # Simulate user-owned work stored alongside the installation.
+          New-Item -ItemType Directory -Force -Path (Join-Path $installDir 'Projects'),(Join-Path $installDir 'UserData') | Out-Null
+          Set-Content -Path (Join-Path $installDir 'Projects\keep-me.txt') -Value 'User project survives update and uninstall.'
+          Set-Content -Path (Join-Path $installDir 'UserData\settings.json') -Value '{"theme":"dark"}'
+
+          # Re-run the same AppId installer over the existing version.
+          $p = Start-Process -FilePath $setup -ArgumentList $installArgs -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "In-place update failed: $($p.ExitCode)" }
+          if (!(Test-Path (Join-Path $installDir 'Projects\keep-me.txt'))) { throw 'Update removed project data.' }
+          if (!(Test-Path (Join-Path $installDir 'UserData\settings.json'))) { throw 'Update removed user settings.' }
+
+          $uninstaller = Join-Path $installDir 'unins000.exe'
+          if (!(Test-Path $uninstaller)) { throw 'Uninstaller executable was not installed.' }
+          $p = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Uninstall failed: $($p.ExitCode)" }
+
+          if (Test-Path $exe) { throw 'Uninstall did not remove the FORGE application.' }
+          if (!(Test-Path (Join-Path $installDir 'Projects\keep-me.txt'))) { throw 'Uninstall removed project data.' }
+          if (!(Test-Path (Join-Path $installDir 'UserData\settings.json'))) { throw 'Uninstall removed user settings.' }
+          if (Test-Path $startMenu) { throw 'Uninstall left the Start Menu shortcut behind.' }
+          if (Test-Path $desktop) { throw 'Uninstall left the desktop shortcut behind.' }
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.0*' }
+          if ($entry) { throw 'Uninstall left the Windows Apps registration behind.' }
+          Write-Host 'PASS: fresh install, shortcuts, launch, update, user-data preservation, and uninstall.'
+
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: FORGE-Desktop-Preview-Windows-x64
-          path: engine-prototype/publish/FORGE.exe
+          name: FORGE-Windows-Installer-Preview
+          path: dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30

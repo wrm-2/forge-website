@@ -1,32 +1,40 @@
-# FORGE Desktop — first application shell
+# FORGE Desktop Preview
 
-This is the first Windows desktop application for FORGE. It is a startup-shell prototype, not a functioning game engine yet.
+The first Windows desktop application for FORGE. This is currently a branded startup-shell preview, not a functioning game engine yet.
 
-## Current screens
+## Startup experience
 
-- A full-height monochrome 3D architectural artwork panel on the left.
-- The supplied FORGE wordmark image is used for the large welcome title.
-- The welcome screen contains no extra top banner or bottom status labels.
-- **Get Me Started** switches to the sign-in method screen.
-- Google, Discord, and Email are visual-only options; they do not authenticate, open external pages, or collect credentials.
-- A Back control returns to the welcome screen.
+- Natural-looking workspace photo on the left, showing a neutral 3D viewport as illustrative artwork.
+- The supplied FORGE wordmark is used for the large welcome title.
+- **Get Me Started** opens the sign-in choices.
+- Google, Discord, and Email remain visual-only options; they do not authenticate or collect credentials.
+- Back returns to the welcome screen.
 
-## Build on Windows
+## Windows installer
 
-1. Install Visual Studio with the **.NET desktop development** workload, or install the .NET 10 SDK.
-2. Open `FORGE.Desktop.csproj`.
-3. Choose `Release` and build/publish for `win-x64`.
+The Inno Setup package installs the self-contained FORGE.exe per user:
 
-Command line:
+- Default location: %LOCALAPPDATA%\Programs\FORGE.
+- Start Menu shortcut is created.
+- Desktop shortcut is selected by default and can be unchecked in Setup.
+- On the final page, **Launch FORGE** is checked by default.
+- The app is listed in Windows Settings > Apps for the current user.
+- Updates reuse the same AppId and previous install folder.
+- The uninstaller removes FORGE and its shortcuts, not unrelated files or user-created folders.
+- PrivilegesRequired=lowest avoids requiring administrator elevation for this per-user install. A standard Windows SmartScreen reputation warning may still appear because this preview is not code-signed.
 
-```powershell
-dotnet publish .\FORGE.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -o .\publish
-```
+Keep user projects/settings outside the application install folder. The future application should store settings under %LOCALAPPDATA%\FORGE and projects under the user's Documents folder.
 
-The output executable is `publish\FORGE.exe`.
+## Build locally on Windows
 
-A GitHub Actions workflow builds `FORGE.exe` on Windows and uploads it as a downloadable build artifact whenever this project changes.
+1. Install Visual Studio with the .NET desktop development workload, or the .NET 10 SDK.
+2. Install Inno Setup 6.
+3. Run build.ps1 from PowerShell.
 
-## Next engine milestones
+The output installer is ../dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe.
 
-This project currently contains only the desktop shell and UI. It has no renderer, scene system, asset importer, scripting system, or game runtime yet. Those should be added as separate engine modules after the startup flow is established.
+The GitHub Actions workflow builds the app, compiles the installer, installs it on a Windows runner, verifies launch and shortcuts, tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
+
+## Engine status
+
+This project currently contains the desktop shell only. It has no renderer, scene system, asset importer, scripting system, or game runtime yet. Those need to be added as separate engine modules.

@@ -7,10 +7,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>FORGE</AssemblyName>
     <RootNamespace>Forge.Desktop</RootNamespace>
+    <ApplicationIcon>Assets\forge.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\forge-mark.png" />
     <Resource Include="Assets\forge-wordmark.png" />
-    <Resource Include="Assets\forge-startup-art.jpg" />
+    <Resource Include="Assets\forge-startup-workspace.jpg" />
+    <Resource Include="Assets\forge.ico" />
   </ItemGroup>
 </Project>

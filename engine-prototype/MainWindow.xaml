@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FORGE"
+        Icon="Assets/forge.ico"
         Width="1180" Height="720"
         MinWidth="880" MinHeight="560"
         WindowStartupLocation="CenterScreen"
@@ -16,25 +17,26 @@
             <ColumnDefinition Width="1.06*" MinWidth="430" />
         </Grid.ColumnDefinitions>
 
-        <!-- Full-height visual artwork replaces the old logo stack and labels. -->
+        <!-- Natural-looking workspace photo; avoids the abstract concept-art look. -->
         <Grid Grid.Column="0" Background="#0D1013" ClipToBounds="True">
-            <Image Source="Assets/forge-startup-art.jpg"
+            <Image Source="pack://application:,,,/Assets/forge-startup-workspace.jpg"
                    Stretch="UniformToFill"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality" />
-            <Rectangle Fill="#2606090C" />
+            <Rectangle Fill="#1206090C" IsHitTestVisible="False" />
             <Rectangle IsHitTestVisible="False">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#08090B" Offset="0" />
-                        <GradientStop Color="#12090C0F" Offset="0.55" />
-                        <GradientStop Color="#D0090C0F" Offset="1" />
+                        <GradientStop Color="#00090C0F" Offset="0" />
+                        <GradientStop Color="#00090C0F" Offset="0.72" />
+                        <GradientStop Color="#A0090C0F" Offset="1" />
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
             <Border Width="1" HorizontalAlignment="Right" Background="#303840" />
         </Grid>
 
-        <!-- Main welcome and sign-in content. The decorative labels/footer are removed. -->
         <Grid Grid.Column="1" Background="#0A0C0E">
             <Grid Margin="54,48,58,48">
                 <StackPanel x:Name="WelcomePanel"
@@ -45,7 +47,7 @@
                                FontSize="42"
                                FontWeight="Light"
                                LineHeight="48" />
-                    <Image Source="Assets/forge-wordmark.png"
+                    <Image Source="pack://application:,,,/Assets/forge-wordmark.png"
                            Width="420"
                            Height="70"
                            Stretch="Uniform"
