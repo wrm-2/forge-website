@@ -40,24 +40,21 @@
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
     }
-    .identity { display: inline-flex; align-items: center; gap: 13px; }
-    .symbol {
-      width: 25px; height: 25px; position: relative;
-      border: 1px solid #e4e8ec;
+    .identity { display: inline-flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      display: block; flex: none; width: 38px; height: 32px;
+      object-fit: contain;
     }
-    .symbol::before {
-      content: ""; position: absolute; left: 5px; top: 5px;
-      width: 13px; height: 13px; border-top: 2px solid #e4e8ec;
-      border-left: 2px solid #e4e8ec;
+    .brand-lockup {
+      display: inline-flex; align-items: center; gap: 12px;
+      min-height: 34px; padding-left: 14px;
+      border-left: 1px solid var(--line-strong);
     }
-    .symbol::after {
-      content: ""; position: absolute; right: 4px; bottom: 4px;
-      width: 7px; height: 7px; background: #e4e8ec;
-    }
-    .wordmark { font-size: 15px; font-weight: 800; letter-spacing: .19em; }
-    .wordmark small {
-      margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong);
-      color: var(--dim); font: 10px/1 var(--mono); font-weight: 400; letter-spacing: .12em;
+    .wordmark-image { display: block; width: 108px; height: auto; }
+    .brand-descriptor {
+      padding-left: 12px; border-left: 1px solid var(--line-strong);
+      color: var(--dim); font: 10px/1 var(--mono);
+      font-weight: 400; letter-spacing: .12em; white-space: nowrap;
     }
     .nav { display: flex; gap: 28px; align-items: center; color: var(--gray); font: 10px/1 var(--mono); letter-spacing: .1em; }
     .nav a:hover { color: var(--white); }
@@ -98,12 +95,19 @@
     .eyebrow, .section-label, .meta-label, .status-label {
       color: var(--dim); font: 10px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase;
     }
-    h1 {
-      margin: 18px 0 15px;
-      font-size: clamp(68px, 12.8vw, 150px);
-      line-height: .86;
-      font-weight: 760;
-      letter-spacing: -.085em;
+    h1 { margin: 18px 0 15px; line-height: 1; }
+    .hero-brand {
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 15px; margin: 18px 0 15px;
+    }
+    .hero-mark {
+      display: block; width: 112px; height: auto;
+      filter: drop-shadow(0 0 18px rgba(255,255,255,.13));
+    }
+    .hero-wordmark { display: block; width: min(455px, 100%); height: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
     }
     .hero-sub {
       margin: 26px 0 0;
@@ -208,7 +212,7 @@
     }
     @media (max-width: 520px) {
       .topbar { height: 68px; }
-      .wordmark small { display: none; }
+      .brand-descriptor { display: none; }
       .nav { gap: 15px; font-size: 9px; }
       .hero-meta { grid-template-columns: 1fr; gap: 0; }
       .meta-row { padding: 11px 0; }
@@ -227,8 +231,11 @@
 <body>
   <header class="topbar wrap">
     <a class="identity" href="#top" aria-label="FORGE home">
-      <span class="symbol" aria-hidden="true"></span>
-      <span class="wordmark">FORGE<small>ENGINE PROJECT</small></span>
+      <img class="brand-mark" src="assets/forge-mark.png" alt="" aria-hidden="true">
+      <span class="brand-lockup">
+        <img class="wordmark-image" src="assets/forge-wordmark.png" alt="FORGE">
+        <small class="brand-descriptor">ENGINE PROJECT</small>
+      </span>
     </a>
     <nav class="nav" aria-label="Main navigation">
       <a class="downloads-link" href="#downloads">DOWNLOADS</a>
@@ -242,7 +249,10 @@
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-copy">
         <div class="eyebrow">INDEPENDENT SOFTWARE PROJECT&nbsp; / &nbsp;001</div>
-        <h1 id="page-title">FORGE</h1>
+        <h1 id="page-title" class="hero-brand">
+          <img class="hero-mark" src="assets/forge-mark.png" alt="" aria-hidden="true">
+          <img class="hero-wordmark" src="assets/forge-wordmark.png" alt="FORGE">
+        </h1>
         <p class="hero-sub">A general-purpose 3D game engine in early development. The project is focused on building a standalone editor and runtime for creating games.</p>
         <div class="hero-builds" aria-label="Available FORGE builds">
           <a class="build-link" href="downloads/FORGE-Test-Setup-0.1.0-test-Windows-x64.exe" download>
