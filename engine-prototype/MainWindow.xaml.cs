@@ -9,6 +9,7 @@ namespace Forge.Desktop;
 
 public partial class MainWindow : Window
 {
+    private readonly ForgeAuthService _authService = new();
     private FrameworkElement _errorReturnPanel;
 
     public MainWindow()
