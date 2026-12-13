@@ -22,6 +22,8 @@ public sealed class ForgeAuthService
     private readonly string? _publishableKey;
 
     public bool IsConfigured { get; }
+    public string? CurrentAccessToken { get; private set; }
+    public string? CurrentRefreshToken { get; private set; }
     public string ConfigurationMessage =>
         "FORGE account sign-in needs to be connected to its account service first.\n\n" +
         "Add your Supabase project URL and publishable key to:\n" + _settingsPath +
@@ -71,7 +73,6 @@ public sealed class ForgeAuthService
         EnsureConfigured();
 
         await SendRequestAsync(
-            HttpMethod.Post,
             "/auth/v1/otp",
             new { email, create_user = true });
     }
@@ -230,7 +231,7 @@ public sealed class ForgeAuthService
         return request;
     }
 
-    private static ForgeAuthUser ParseAuthUser(JsonElement root)
+    private ForgeAuthUser ParseAuthUser(JsonElement root)
     {
         if (!root.TryGetProperty("user", out var user))
             throw new InvalidOperationException("The account service did not return a signed-in user.");
@@ -244,6 +245,13 @@ public sealed class ForgeAuthService
 
         if (string.IsNullOrWhiteSpace(email))
             throw new InvalidOperationException("The account service did not return an email address.");
+
+        CurrentAccessToken = root.TryGetProperty("access_token", out var accessToken)
+            ? accessToken.GetString()
+            : null;
+        CurrentRefreshToken = root.TryGetProperty("refresh_token", out var refreshToken)
+            ? refreshToken.GetString()
+            : null;
 
         return new ForgeAuthUser(email, id ?? string.Empty);
     }

@@ -48,7 +48,7 @@ The app calls Supabase's `/auth/v1/otp` endpoint to send the code and `/auth/v1/
 ## 4. Current limitations
 
 - Account authentication is real once the Supabase project, Google provider, SMTP sender, and local public settings are configured.
-- The user's Supabase access token remains in memory for the current FORGE process. Persistent sign-in and refresh-token storage are not implemented yet.
+- Access and refresh tokens returned by Supabase are kept in memory for the current FORGE process only. Persistent sign-in and automatic token refresh are not implemented yet.
 - The final green Continue button is still visual-only, as previously requested.
 - This desktop project is still a startup shell; it is not yet the 3D game engine/editor.
 
