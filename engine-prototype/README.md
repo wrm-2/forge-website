@@ -30,7 +30,7 @@ The Inno Setup package installs the complete self-contained FORGE application fo
 1. Install Visual Studio with the .NET desktop development workload, .NET SDK 10.0.106, and Inno Setup 6.
 2. Run build.ps1 from PowerShell. The repository global.json pins SDK 10.0.106.
 
-The output installer is ../dist/FORGE-Setup-0.1.2-preview-Windows-x64.exe.
+The output installer is ../dist/FORGE-Setup-0.1.3-preview-Windows-x64.exe.
 
 The GitHub Actions workflow uses the pinned SDK, builds a conventional self-contained WPF folder deployment, compiles the installer, installs it on a Windows runner, verifies all app files, shortcuts and uninstall registration, attempts a GUI launch (which may be unavailable in a hosted non-interactive session), tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
 

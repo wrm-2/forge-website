@@ -255,8 +255,7 @@
                         <StackPanel>
                             <TextBlock Text="FORGE  /  EMAIL VERIFICATION"
                                        Foreground="#9AA3AC"
-                                       FontSize="10"
-                                       LetterSpacing="1" />
+                                       FontSize="10" />
                             <TextBlock Text="Hello,"
                                        Foreground="#E8ECEF"
                                        FontSize="13"
