@@ -16,20 +16,20 @@
             <ColumnDefinition Width="1.06*" MinWidth="430" />
         </Grid.ColumnDefinitions>
 
-        <!-- Approved game artwork will replace this neutral placeholder panel. -->
+        <!-- User-supplied monochrome 3D artwork. -->
         <Grid Grid.Column="0" Background="#0D1013" ClipToBounds="True">
-            <Image Source="pack://application:,,,/Assets/forge-startup-workspace.jpg"
+            <Image Source="pack://application:,,,/Assets/forge-startup-artwork.jpg"
                    Stretch="UniformToFill"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality" />
-            <Rectangle Fill="#1206090C" IsHitTestVisible="False" />
+            <Rectangle Fill="#0806090C" IsHitTestVisible="False" />
             <Rectangle IsHitTestVisible="False">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="#00090C0F" Offset="0" />
-                        <GradientStop Color="#00090C0F" Offset="0.72" />
-                        <GradientStop Color="#A0090C0F" Offset="1" />
+                        <GradientStop Color="#05090C0F" Offset="0.72" />
+                        <GradientStop Color="#78090C0F" Offset="1" />
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
@@ -38,8 +38,6 @@
 
         <Grid Grid.Column="1" Background="#0A0C0E">
             <Grid Margin="54,40,58,40">
-
-                <!-- Welcome -->
                 <StackPanel x:Name="WelcomePanel"
                             VerticalAlignment="Center"
                             MaxWidth="510">
@@ -75,7 +73,6 @@
                             Click="GetStarted_Click" />
                 </StackPanel>
 
-                <!-- Sign-in methods. The two circled helper labels and Discord option are removed. -->
                 <StackPanel x:Name="SignInPanel"
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
@@ -85,7 +82,7 @@
                                FontSize="38"
                                FontWeight="SemiBold"
                                Margin="0,0,0,12" />
-                    <TextBlock Text="Choose how you'd like to continue."
+                    <TextBlock Text="Use your Google account or verify your email address."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
                                Margin="0,0,0,30" />
@@ -111,76 +108,6 @@
                             Click="Back_Click" />
                 </StackPanel>
 
-                <!-- Mock Google account picker. No Google account data is accessed. -->
-                <Grid x:Name="GoogleChooserOverlay"
-                      Visibility="Collapsed"
-                      Panel.ZIndex="10"
-                      Background="#C9000000">
-                    <Border Width="390"
-                            Padding="26"
-                            Background="#15191D"
-                            BorderBrush="#3A424A"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center">
-                        <StackPanel>
-                            <TextBlock Text="Choose an account"
-                                       FontSize="24"
-                                       FontWeight="SemiBold"
-                                       Foreground="#F0F2F4" />
-                            <TextBlock Text="Demo account picker"
-                                       FontSize="11"
-                                       Foreground="#7E8993"
-                                       Margin="0,5,0,18" />
-                            <Button Style="{StaticResource SecondaryButton}"
-                                    HorizontalContentAlignment="Left"
-                                    Margin="0,0,0,10"
-                                    Tag="FORGE Player|player.one@example.com"
-                                    Click="GoogleAccount_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="36" Height="36" CornerRadius="18" Background="#34434C" VerticalAlignment="Center">
-                                        <TextBlock Text="P" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="FORGE Player" Foreground="#F0F2F4" />
-                                        <TextBlock Text="player.one@example.com" Foreground="#9AA3AC" FontSize="11" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource SecondaryButton}"
-                                    HorizontalContentAlignment="Left"
-                                    Margin="0,0,0,8"
-                                    Tag="Creator Account|creator@example.com"
-                                    Click="GoogleAccount_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="36" Height="36" CornerRadius="18" Background="#405143" VerticalAlignment="Center">
-                                        <TextBlock Text="C" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Creator Account" Foreground="#F0F2F4" />
-                                        <TextBlock Text="creator@example.com" Foreground="#9AA3AC" FontSize="11" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Button>
-                            <TextBlock Text="Demo only. These are sample accounts; Google sign-in is not connected."
-                                       Foreground="#858F99"
-                                       FontSize="10"
-                                       TextWrapping="Wrap"
-                                       Margin="0,12,0,0" />
-                            <Button Content="CANCEL"
-                                    Background="Transparent"
-                                    Foreground="#AAB3BA"
-                                    BorderThickness="0"
-                                    HorizontalAlignment="Right"
-                                    Margin="0,18,0,0"
-                                    Padding="8,5"
-                                    Click="CloseGoogle_Click" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <!-- Email entry -->
                 <StackPanel x:Name="EmailEntryPanel"
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
@@ -190,7 +117,7 @@
                                FontSize="34"
                                FontWeight="SemiBold"
                                Margin="0,0,0,12" />
-                    <TextBlock Text="Enter an email address for this sign-in demo."
+                    <TextBlock Text="We'll send a one-time sign-in code to your inbox."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
                                Margin="0,0,0,24" />
@@ -214,9 +141,9 @@
                                Margin="0,8,0,0"
                                Visibility="Collapsed" />
                     <Button Style="{StaticResource PrimaryButton}"
-                            Content="CONTINUE"
+                            Content="SEND SIGN-IN CODE"
                             HorizontalAlignment="Left"
-                            MinWidth="180"
+                            MinWidth="190"
                             Margin="0,22,0,0"
                             Click="SendCode_Click" />
                     <Button Content="←  BACK"
@@ -231,12 +158,11 @@
                             Click="BackToMethods_Click" />
                 </StackPanel>
 
-                <!-- Simulated email inbox and code entry -->
                 <StackPanel x:Name="EmailCodePanel"
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
                             MaxWidth="510">
-                    <TextBlock Text="Verify your email"
+                    <TextBlock Text="Check your inbox"
                                Foreground="#F0F2F4"
                                FontSize="34"
                                FontWeight="SemiBold"
@@ -245,39 +171,30 @@
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="13"
                                TextWrapping="Wrap"
-                               Margin="0,0,0,18" />
+                               Margin="0,0,0,22" />
                     <Border Background="#14181C"
                             BorderBrush="#3A424A"
                             BorderThickness="1"
                             CornerRadius="6"
-                            Padding="18"
-                            Margin="0,0,0,18">
+                            Padding="20"
+                            Margin="0,0,0,22">
                         <StackPanel>
-                            <TextBlock Text="FORGE  /  EMAIL VERIFICATION"
+                            <TextBlock Text="FORGE ACCOUNT SECURITY"
                                        Foreground="#9AA3AC"
                                        FontSize="10" />
-                            <TextBlock Text="Hello,"
+                            <TextBlock Text="Confirm your email address"
                                        Foreground="#E8ECEF"
-                                       FontSize="13"
-                                       Margin="0,15,0,8" />
-                            <TextBlock Text="We have been requested to verify this email address. To continue, type in the code below:"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Margin="0,14,0,8" />
+                            <TextBlock Text="Enter the six-digit code sent to your inbox to finish signing in. The code can only be used once. If you didn't request it, you can safely ignore the email."
                                        Foreground="#B5BEC6"
                                        FontSize="12"
                                        TextWrapping="Wrap"
                                        LineHeight="19" />
-                            <TextBlock x:Name="DemoEmailCode"
-                                       Foreground="#F3F5F6"
-                                       FontSize="34"
-                                       FontWeight="Bold"
-                                       HorizontalAlignment="Center"
-                                       Margin="0,18,0,10" />
-                            <TextBlock Text="This sample message is shown inside FORGE. No real email is sent."
-                                       Foreground="#77828C"
-                                       FontSize="10"
-                                       TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="ENTER THE 6-DIGIT CODE"
+                    <TextBlock Text="6-DIGIT VERIFICATION CODE"
                                Foreground="#9AA3AC"
                                FontSize="10"
                                Margin="0,0,0,8" />
@@ -315,7 +232,6 @@
                             Click="BackToEmail_Click" />
                 </StackPanel>
 
-                <!-- Animated mock sign-in state -->
                 <StackPanel x:Name="ProgressPanel"
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
@@ -325,7 +241,7 @@
                                FontSize="34"
                                FontWeight="SemiBold" />
                     <TextBlock x:Name="ProgressDetail"
-                               Text="Checking your demo sign-in"
+                               Text="Please wait while your sign-in is verified."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
                                Margin="0,12,0,14" />
@@ -336,7 +252,6 @@
                                FontWeight="Bold" />
                 </StackPanel>
 
-                <!-- Success state. Continue intentionally has no click handler yet. -->
                 <StackPanel x:Name="SuccessPanel"
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
@@ -357,6 +272,27 @@
                             MinWidth="180" />
                 </StackPanel>
 
+                <StackPanel x:Name="AuthErrorPanel"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Center"
+                            MaxWidth="510">
+                    <TextBlock Text="Sign-in couldn't be completed"
+                               Foreground="#F0F2F4"
+                               FontSize="32"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap" />
+                    <TextBlock x:Name="AuthErrorMessage"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="14"
+                               LineHeight="22"
+                               Margin="0,14,0,24"
+                               TextWrapping="Wrap" />
+                    <Button Style="{StaticResource SecondaryButton}"
+                            Content="BACK"
+                            HorizontalAlignment="Left"
+                            MinWidth="130"
+                            Click="BackFromError_Click" />
+                </StackPanel>
             </Grid>
         </Grid>
     </Grid>

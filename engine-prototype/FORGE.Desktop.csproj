@@ -12,7 +12,7 @@
   <ItemGroup>
     <Resource Include="Assets\forge-mark.png" />
     <Resource Include="Assets\forge-wordmark.png" />
-    <Resource Include="Assets\forge-startup-workspace.jpg" />
+    <Resource Include="Assets\forge-startup-artwork.jpg" />
     <Resource Include="Assets\forge.ico" />
   </ItemGroup>
 </Project>

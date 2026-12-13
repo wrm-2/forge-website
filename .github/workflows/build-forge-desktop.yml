@@ -48,7 +48,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           & $iscc "engine-prototype\installer\FORGE-Setup.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
-          $setup = "dist\FORGE-Setup-0.1.3-preview-Windows-x64.exe"
+          $setup = "dist\FORGE-Setup-0.1.4-preview-Windows-x64.exe"
           if (!(Test-Path $setup)) { throw "Setup installer output missing: $setup" }
           Write-Host "Built $setup"
 
@@ -56,7 +56,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $setup = (Resolve-Path "dist\FORGE-Setup-0.1.3-preview-Windows-x64.exe").Path
+          $setup = (Resolve-Path "dist\FORGE-Setup-0.1.4-preview-Windows-x64.exe").Path
           $installDir = Join-Path $env:TEMP 'FORGE-Setup-SmokeTest'
           $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\FORGE\FORGE.lnk'
           $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'FORGE.lnk'
@@ -81,7 +81,7 @@ jobs:
             }
           }
 
-          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.3*' }
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.4*' }
           if (!$entry) { throw 'Windows Settings > Apps uninstall registration was not created.' }
 
           # Launch the installed app; startup crashes will fail this check.
@@ -126,7 +126,7 @@ jobs:
           if (!(Test-Path (Join-Path $installDir 'UserData\settings.json'))) { throw 'Uninstall removed user settings.' }
           if (Test-Path $startMenu) { throw 'Uninstall left the Start Menu shortcut behind.' }
           if (Test-Path $desktop) { throw 'Uninstall left the desktop shortcut behind.' }
-          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.3*' }
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.4*' }
           if ($entry) { throw 'Uninstall left the Windows Apps registration behind.' }
           Write-Host 'PASS: fresh install, complete app files, shortcuts, update, user-data preservation, and uninstall. GUI launch result reported separately.'
 
@@ -134,15 +134,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FORGE-Windows-Installer-Preview
-          path: dist/FORGE-Setup-0.1.3-preview-Windows-x64.exe
+          path: dist/FORGE-Setup-0.1.4-preview-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish FORGE Windows preview release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.3-preview
-          name: FORGE 0.1.3 Preview
+          tag_name: v0.1.4-preview
+          name: FORGE 0.1.4 Preview
           body: |
             FORGE Windows desktop preview installer.
             Installs the startup application, creates a desktop shortcut, registers an uninstaller, and offers to launch FORGE on completion.
@@ -151,4 +151,4 @@ jobs:
           prerelease: true
           make_latest: false
           overwrite_files: true
-          files: dist/FORGE-Setup-0.1.3-preview-Windows-x64.exe
+          files: dist/FORGE-Setup-0.1.4-preview-Windows-x64.exe

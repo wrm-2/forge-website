@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Net.Mail;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,46 +10,37 @@ namespace Forge.Desktop;
 
 public partial class MainWindow : Window
 {
+    private readonly ForgeAuthService _authService = new();
     private string _pendingEmail = string.Empty;
-    private string _demoVerificationCode = string.Empty;
+    private FrameworkElement _errorReturnPanel;
 
     public MainWindow()
     {
         InitializeComponent();
+        _errorReturnPanel = SignInPanel;
     }
 
-    private void GetStarted_Click(object sender, RoutedEventArgs e)
-    {
-        ShowPanel(SignInPanel);
-    }
+    private void GetStarted_Click(object sender, RoutedEventArgs e) => ShowPanel(SignInPanel);
 
-    private void Back_Click(object sender, RoutedEventArgs e)
-    {
-        GoogleChooserOverlay.Visibility = Visibility.Collapsed;
-        ShowPanel(WelcomePanel);
-    }
+    private void Back_Click(object sender, RoutedEventArgs e) => ShowPanel(WelcomePanel);
 
-    private void Google_Click(object sender, RoutedEventArgs e)
+    private async void Google_Click(object sender, RoutedEventArgs e)
     {
-        GoogleChooserOverlay.Visibility = Visibility.Visible;
-    }
-
-    private void CloseGoogle_Click(object sender, RoutedEventArgs e)
-    {
-        GoogleChooserOverlay.Visibility = Visibility.Collapsed;
-    }
-
-    private async void GoogleAccount_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button button || button.Tag is not string accountTag)
+        if (!EnsureAuthConfigured(SignInPanel))
             return;
 
-        string[] account = accountTag.Split('|', 2);
-        if (account.Length != 2)
-            return;
+        try
+        {
+            var user = await RunWithProgressAsync(
+                "Finish Google sign-in in the browser.",
+                _authService.SignInWithGoogleAsync);
 
-        GoogleChooserOverlay.Visibility = Visibility.Collapsed;
-        await RunDemoSignInAsync(account[0], account[1]);
+            ShowSuccess(user);
+        }
+        catch (Exception ex)
+        {
+            ShowAuthError(ex.Message, SignInPanel);
+        }
     }
 
     private void Email_Click(object sender, RoutedEventArgs e)
@@ -57,45 +51,74 @@ public partial class MainWindow : Window
         EmailInput.Focus();
     }
 
-    private void SendCode_Click(object sender, RoutedEventArgs e)
+    private async void SendCode_Click(object sender, RoutedEventArgs e)
     {
         var email = EmailInput.Text.Trim();
-        if (!IsValidEmailForDemo(email))
+        if (!IsValidEmail(email))
         {
-            EmailEntryError.Text = "Enter a valid email address to continue.";
+            EmailEntryError.Text = "Enter a valid email address.";
             EmailEntryError.Visibility = Visibility.Visible;
             EmailInput.Focus();
             return;
         }
 
+        if (!EnsureAuthConfigured(EmailEntryPanel))
+            return;
+
         _pendingEmail = email;
-        _demoVerificationCode = Random.Shared.Next(100000, 1000000).ToString();
-        EmailSentMessage.Text = $"A 6-digit code has been prepared for {_pendingEmail}.";
-        DemoEmailCode.Text = _demoVerificationCode;
-        VerificationCodeInput.Text = string.Empty;
-        VerificationError.Visibility = Visibility.Collapsed;
-        ShowPanel(EmailCodePanel);
-        VerificationCodeInput.Focus();
+        EmailEntryError.Visibility = Visibility.Collapsed;
+
+        try
+        {
+            await RunWithProgressAsync(
+                "Sending a secure sign-in code to your inbox.",
+                async () =>
+                {
+                    await _authService.SendEmailCodeAsync(_pendingEmail);
+                    return true;
+                });
+
+            EmailSentMessage.Text = $"We've sent a six-digit sign-in code to {_pendingEmail}. Check your inbox and enter it below.";
+            VerificationCodeInput.Text = string.Empty;
+            VerificationError.Visibility = Visibility.Collapsed;
+            ShowPanel(EmailCodePanel);
+            VerificationCodeInput.Focus();
+        }
+        catch (Exception ex)
+        {
+            ShowAuthError(ex.Message, EmailEntryPanel);
+        }
     }
 
     private async void VerifyCode_Click(object sender, RoutedEventArgs e)
     {
-        var suppliedCode = VerificationCodeInput.Text.Trim();
-        if (!string.Equals(suppliedCode, _demoVerificationCode, StringComparison.Ordinal))
+        var code = VerificationCodeInput.Text.Trim();
+        if (code.Length != 6 || !IsSixDigitCode(code))
         {
-            VerificationError.Text = "That code doesn't match. Check the sample message above and try again.";
+            VerificationError.Text = "Enter the six-digit code from your email.";
             VerificationError.Visibility = Visibility.Visible;
             VerificationCodeInput.Focus();
             return;
         }
 
-        await RunDemoSignInAsync("Email account", _pendingEmail);
+        try
+        {
+            var user = await RunWithProgressAsync(
+                "Verifying your email code with FORGE.",
+                () => _authService.VerifyEmailCodeAsync(_pendingEmail, code));
+
+            ShowSuccess(user);
+        }
+        catch (Exception ex)
+        {
+            VerificationError.Text = ex.Message;
+            VerificationError.Visibility = Visibility.Visible;
+            VerificationCodeInput.Focus();
+            ShowPanel(EmailCodePanel);
+        }
     }
 
-    private void BackToMethods_Click(object sender, RoutedEventArgs e)
-    {
-        ShowPanel(SignInPanel);
-    }
+    private void BackToMethods_Click(object sender, RoutedEventArgs e) => ShowPanel(SignInPanel);
 
     private void BackToEmail_Click(object sender, RoutedEventArgs e)
     {
@@ -103,30 +126,90 @@ public partial class MainWindow : Window
         EmailInput.Focus();
     }
 
-    private async Task RunDemoSignInAsync(string method, string account)
+    private void BackFromError_Click(object sender, RoutedEventArgs e) => ShowPanel(_errorReturnPanel);
+
+    private bool EnsureAuthConfigured(FrameworkElement returnPanel)
     {
-        ProgressDetail.Text = $"{method}: {account}";
+        if (_authService.IsConfigured)
+            return true;
+
+        ShowAuthError(_authService.ConfigurationMessage, returnPanel);
+        return false;
+    }
+
+    private async Task<T> RunWithProgressAsync<T>(string message, Func<Task<T>> operation)
+    {
+        ProgressDetail.Text = message;
         ProgressDots.Text = ".";
         ShowPanel(ProgressPanel);
 
-        // Cycles . -> .. -> ... -> . to demonstrate a future authentication request.
-        for (int step = 0; step < 9; step++)
-        {
-            ProgressDots.Text = new string('.', (step % 3) + 1);
-            await Task.Delay(320);
-        }
+        using var cancellation = new CancellationTokenSource();
+        var animation = AnimateDotsAsync(cancellation.Token);
 
-        SuccessDetail.Text = $"{account} is signed in to this local FORGE preview.";
+        try
+        {
+            return await operation();
+        }
+        finally
+        {
+            cancellation.Cancel();
+            await animation;
+        }
+    }
+
+    private async Task AnimateDotsAsync(CancellationToken cancellationToken)
+    {
+        var count = 1;
+        try
+        {
+            while (true)
+            {
+                ProgressDots.Text = new string('.', count);
+                count = count % 3 + 1;
+                await Task.Delay(300, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The request completed or failed; stop the animation.
+        }
+    }
+
+    private void ShowSuccess(ForgeAuthUser user)
+    {
+        SuccessDetail.Text = $"Signed in as {user.Email}.";
         ShowPanel(SuccessPanel);
     }
 
-    private static bool IsValidEmailForDemo(string email)
+    private void ShowAuthError(string message, FrameworkElement returnPanel)
     {
-        int at = email.IndexOf('@');
-        return at > 0 &&
-               at == email.LastIndexOf('@') &&
-               email.IndexOf('.', at + 2) > at + 1 &&
-               !email.EndsWith('.');
+        _errorReturnPanel = returnPanel;
+        AuthErrorMessage.Text = message;
+        ShowPanel(AuthErrorPanel);
+    }
+
+    private static bool IsValidEmail(string email)
+    {
+        try
+        {
+            var address = new MailAddress(email);
+            return string.Equals(address.Address, email, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+
+    private static bool IsSixDigitCode(string value)
+    {
+        foreach (char character in value)
+        {
+            if (character < '0' || character > '9')
+                return false;
+        }
+
+        return true;
     }
 
     private void ShowPanel(FrameworkElement panel)
@@ -137,6 +220,7 @@ public partial class MainWindow : Window
         EmailCodePanel.Visibility = Visibility.Collapsed;
         ProgressPanel.Visibility = Visibility.Collapsed;
         SuccessPanel.Visibility = Visibility.Collapsed;
+        AuthErrorPanel.Visibility = Visibility.Collapsed;
 
         panel.Visibility = Visibility.Visible;
     }
