@@ -54,7 +54,8 @@ public sealed class ForgeAuthService
                 baseUri.Scheme == Uri.UriSchemeHttps &&
                 !string.IsNullOrWhiteSpace(_publishableKey) &&
                 !string.IsNullOrWhiteSpace(_publishableKey) &&
-                !_publishableKey.Contains("service_role", StringComparison.OrdinalIgnoreCase);
+                !_publishableKey.Contains("service_role", StringComparison.OrdinalIgnoreCase) &&
+                !_publishableKey.StartsWith("sb_secret_", StringComparison.OrdinalIgnoreCase);
 
             if (IsConfigured)
                 _supabaseUrl = baseUri!.ToString().TrimEnd('/');
@@ -114,7 +115,6 @@ public sealed class ForgeAuthService
             Process.Start(new ProcessStartInfo(authorizeUrl) { UseShellExecute = true });
 
             using var client = await listener.AcceptTcpClientAsync()
-                .AsTask()
                 .WaitAsync(TimeSpan.FromMinutes(5));
 
             var callback = await ReadCallbackAsync(client, port);
@@ -295,6 +295,7 @@ public sealed class ForgeAuthService
 
     private sealed class AuthSettings
     {
+        public AuthSettings() { }
         public string SupabaseUrl { get; set; } = string.Empty;
         public string SupabasePublishableKey { get; set; } = string.Empty;
     }
