@@ -68,7 +68,7 @@ public partial class MainWindow : Window
         try
         {
             var user = await RunWithProgressAsync(
-                $"A sign-in link is being sent to {email}. Open the link from your inbox in your browser. Keep FORGE open until sign-in finishes.",
+                "Sending a secure sign-in link. Keep FORGE open while you check your inbox and open the link in your browser.",
                 () => _authService.SignInWithEmailLinkAsync(email));
 
             ShowSuccess(user);
