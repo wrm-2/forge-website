@@ -1,20 +1,50 @@
-# FORGE account sign-in setup
+# FORGE sign-in setup — beginner instructions
 
-The desktop client is wired to Supabase Auth for real Google OAuth and real email one-time-password verification. It does not use a service-role key, Google client secret, or SMTP password.
+## Do I have to do this?
 
-## 1. Create a Supabase project
+**Only if you want real account sign-in.** The welcome screen and the rest of the desktop preview can be opened without configuring sign-in. But the Google and Email buttons cannot authenticate anyone until FORGE is connected to an account service.
 
-Create a Supabase project and copy:
-- Project URL
-- Publishable key (the newer `sb_publishable_...` key) or legacy `anon` key
+FORGE currently uses **Supabase Auth** for that connection. You set up one Supabase project for FORGE, then add its public Project URL and publishable key to each Windows computer that runs FORGE.
 
-Never use a `service_role` key in FORGE.
+You do not need to do every part below at once:
+- To test **Email sign-in**, complete Parts 1–3.
+- To test **Google sign-in**, complete Parts 1, 2 and 4.
+- To test both, complete all four parts.
 
-On the Windows computer, create this file:
+For your first test, you can configure Supabase to send only to an email address that belongs to your Supabase organization. To let normal users receive sign-in emails later, you will need a custom email sender (Part 3B).
 
-`%LOCALAPPDATA%\FORGE\auth-settings.json`
+---
 
-Use this shape:
+## Part 1 — Create the FORGE account project
+
+1. Open the [Supabase Dashboard](https://supabase.com/dashboard).
+2. Sign in and choose **New project**.
+3. Choose an organization, enter a project name such as **FORGE**, choose a database password, and select a region.
+4. Save the database password somewhere safe. FORGE does not use this database password.
+5. Create the project and wait until Supabase finishes setting it up.
+6. Open the new FORGE project.
+
+This is the one-time project setup. You do not create a separate Supabase project for every FORGE user.
+
+## Part 2 — Copy the two values FORGE needs
+
+1. In the Supabase project, click **Connect** near the top of the dashboard.
+2. Find the **Project URL** and copy it. It looks like `https://your-project-ref.supabase.co`.
+3. Find the **Publishable key** and copy it. The newer key starts with `sb_publishable_`. You may also see the older `anon` public key; that is accepted too.
+4. Do not copy a key named `secret` or `service_role`.
+
+If you cannot find the values in the Connect window, open **Project Settings → API Keys**. Supabase lists the Project URL and keys there.
+
+### Put those values on your Windows computer
+
+1. Open FORGE once. It creates a settings file the first time it starts.
+2. Press **Windows key + R** on your keyboard.
+3. Paste this path and press Enter:
+
+   `%LOCALAPPDATA%\FORGE`
+
+4. Find `auth-settings.json`. Open it with Notepad.
+5. Replace its contents with the example below. Put your own Project URL and publishable key between the quotation marks:
 
 ```json
 {
@@ -23,33 +53,118 @@ Use this shape:
 }
 ```
 
-FORGE creates a blank template at that path the first time a user presses a sign-in option. Restart FORGE after adding the values. The same values may alternatively be supplied through the environment variables `FORGE_SUPABASE_URL` and `FORGE_SUPABASE_PUBLISHABLE_KEY`.
+6. In Notepad, choose **File → Save**.
+7. Close FORGE completely and open it again.
 
-## 2. Enable Google sign-in
+**Important:** Keep this file on your computer. Do not add it to the public GitHub repository. The publishable key is designed for use in a client app, but never put a Supabase `sb_secret_` key or `service_role` key here.
 
-1. In Google Cloud Console, create an OAuth client for a **Web application**.
-2. In the Google OAuth client, add the Supabase callback URL shown on the Supabase Google provider page. It normally looks like `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`.
-3. In Supabase Dashboard → Authentication → Providers → Google, enable Google and enter the Google client ID and client secret.
-4. In Supabase Dashboard → Authentication → URL Configuration → Additional Redirect URLs, add:
+---
+
+## Part 3 — Turn on Email sign-in
+
+### Part 3A — Enable the six-digit code
+
+1. In the Supabase dashboard, open **Authentication**.
+2. Open **Sign In / Providers** (some dashboard layouts label this **Providers**).
+3. Select **Email** and make sure email sign-in is enabled.
+4. Keep **Confirm email** enabled so a new account must verify its email address.
+5. Open **Authentication → Email Templates**.
+6. Select **Magic Link** (also called **Magic Link or OTP** in some layouts).
+7. Set the email subject to:
+
+   `Your FORGE sign-in code`
+
+8. Open the file `engine-prototype/auth/email-otp-template.html` in the FORGE GitHub repository. Copy its complete HTML and paste it into the template body.
+9. Save the template.
+10. Repeat steps 6–9 for **Confirm signup**. Use the same HTML template and subject.
+
+You must update **both** templates. Supabase uses the Magic Link/OTP template for an existing confirmed account, and the Confirm signup template for a new or not-yet-confirmed account. The `{{ .Token }}` placeholder tells Supabase to put the real one-time code in the email. FORGE does not make up the code or display it in the app.
+
+### Part 3B — Choose where the email comes from
+
+**For a first test:** Supabase's built-in testing email service can send only to addresses that are authorized members of your Supabase organization. Try the email address you use with your Supabase organization first.
+
+**For other people to sign in:** You need a custom SMTP sender. This is the service that actually delivers the email.
+
+1. Choose an email delivery provider that supports SMTP.
+2. Create an account with that provider and follow its steps to verify a sender domain or address.
+3. Copy the SMTP host, port, username, password, and sender address from that provider.
+4. In Supabase, open **Project Settings → Authentication → SMTP Settings** (the dashboard may show this under the Authentication settings page).
+5. Enable custom SMTP and enter those values.
+6. Save the settings and use the provider's test tools, if available, to check delivery.
+
+Enter SMTP credentials **only in the Supabase dashboard**. Never put them in FORGE, the Windows installer, or GitHub.
+
+When this part is complete, enter your email in FORGE → **Continue with Email** → **Send sign-in code**. The code should arrive in your inbox. Type it into FORGE and choose **Verify and Continue**.
+
+---
+
+## Part 4 — Turn on Google sign-in
+
+This part connects a Google OAuth client to the Supabase project. You do **not** put the Google client secret in FORGE.
+
+### Part 4A — Create a Google OAuth client
+
+1. Open the [Google Cloud Console](https://console.cloud.google.com/).
+2. Create a Google Cloud project for FORGE, or select an existing project.
+3. Open **Google Auth Platform**.
+4. Under **Branding**, enter the app name **FORGE** and the required contact information.
+5. Under **Audience**, choose **External** unless this is only for a Google Workspace organization.
+6. Leave the publishing status as **Testing** while FORGE is being developed.
+7. Under **Test users**, add the Google account you want to use for your test. Save.
+
+You do not need to submit FORGE for Google verification just to test your own sign-in. While an app is in Testing, add your account as a test user; Google may display a testing warning. See Google's [OAuth app state guide](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview).
+
+8. Open **Google Auth Platform → Clients**.
+9. Choose **Create client**.
+10. For Application type, choose **Web application**.
+11. Give it a name such as **FORGE Supabase Login**.
+12. In **Authorized redirect URIs**, add the exact callback URL shown on the Supabase Google provider page. It usually looks like:
+
+    `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`
+
+    Use the callback URL shown by your own Supabase project. Do not put the FORGE computer's `127.0.0.1` address in this Google field.
+13. Create the client. Copy its **Client ID** and **Client secret**.
+
+Google requires the redirect URI in this field to match the provider callback exactly, including the protocol and path.
+
+### Part 4B — Add the Google client to Supabase
+
+1. Return to your Supabase project.
+2. Open **Authentication → Sign In / Providers** (or **Providers**).
+3. Select **Google** and switch the provider on.
+4. Paste the Google **Client ID** and **Client secret** from Part 4A.
+5. Save.
+
+### Part 4C — Allow FORGE's local return address
+
+1. In Supabase, open **Authentication → URL Configuration**.
+2. Find **Redirect URLs** or **Additional Redirect URLs**.
+3. Add this exact pattern:
 
    `http://127.0.0.1:*/auth/callback/`
 
-The desktop app launches the system browser, uses an authorization-code + PKCE flow, listens only on a temporary loopback port, and exchanges the returned code with Supabase. Google account selection and consent are handled by Google's own page. The Google client secret stays in Supabase; it must never be placed in the EXE or the local FORGE settings file.
+4. Save.
 
-## 3. Enable real email codes
+This is different from the Google callback URL in Part 4A. Google returns to Supabase first. Supabase then sends the user back to the temporary local callback opened by FORGE.
 
-1. In Supabase Dashboard → Authentication → Providers → Email, enable email sign-in and keep email confirmation enabled.
-2. In the **Confirm sign up** template and the **Magic Link** template, use the HTML from `auth/email-otp-template.html`. The `{{ .Token }}` placeholder makes Supabase send a one-time code rather than a magic link.
-3. Configure a custom SMTP provider and verified sender domain in Supabase Dashboard → Project Settings / Authentication SMTP settings. The default Supabase mail service is intended for testing and only sends to authorized team addresses; it is not a public production mail service.
-4. Set the OTP expiry and rate limits in Supabase Auth settings to values appropriate for the project.
+When this part is complete, restart FORGE and choose **Continue with Google**. Your default browser should open Google's own account chooser. After you select your account and approve the sign-in, the browser should return the result to FORGE.
 
-The app calls Supabase's `/auth/v1/otp` endpoint to send the code and `/auth/v1/verify` to verify it. The code itself is never generated or shown by the desktop app.
+---
 
-## 4. Current limitations
+## If something does not work
 
-- Account authentication is real once the Supabase project, Google provider, SMTP sender, and local public settings are configured.
-- Access and refresh tokens returned by Supabase are kept in memory for the current FORGE process only. Persistent sign-in and automatic token refresh are not implemented yet.
-- The final green Continue button is still visual-only, as previously requested.
-- This desktop project is still a startup shell; it is not yet the 3D game engine/editor.
+- **"Sign-in has not been connected"** — check the Project URL and publishable key in `%LOCALAPPDATA%\FORGE\auth-settings.json`, then restart FORGE.
+- **Email code never arrives** — confirm both email templates contain `{{ .Token }}`. If the address is not a member of your Supabase organization, configure custom SMTP in Part 3B.
+- **Google says redirect URI mismatch** — compare the Google client's Authorized redirect URI with the callback shown on the Supabase Google provider page. They must match exactly.
+- **Google says access denied** — check that the Google account you selected was added under Google Auth Platform → Audience → Test users while the app is in Testing.
+- **Browser sign-in succeeds but FORGE shows an error** — check that `http://127.0.0.1:*/auth/callback/` is in Supabase's Redirect URLs list, including the final slash.
 
-Do not put Google client secrets, SMTP credentials, Supabase service-role keys, or other server secrets in the desktop app, its installer, or the public GitHub repository.
+## What is and is not finished in this preview
+
+- The app uses Supabase for real Google OAuth and real email-code verification once the settings above are complete.
+- The session tokens stay in memory only while FORGE is open. Staying signed in after closing and reopening FORGE is not implemented yet.
+- The green **Continue** button after login is still intentionally visual-only.
+- FORGE is still a startup shell. The 3D renderer, editor, asset system, and game runtime are not implemented yet.
+
+Never send your Google client secret, SMTP password, Supabase secret key, or service-role key to anyone or place them in the public repository.

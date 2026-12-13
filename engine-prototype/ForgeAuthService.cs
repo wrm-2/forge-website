@@ -25,9 +25,13 @@ public sealed class ForgeAuthService
     public string? CurrentAccessToken { get; private set; }
     public string? CurrentRefreshToken { get; private set; }
     public string ConfigurationMessage =>
-        "FORGE account sign-in needs to be connected to its account service first.\n\n" +
-        "Add your Supabase project URL and publishable key to:\n" + _settingsPath +
-        "\n\nThen restart FORGE. Only use the publishable key here—never a service_role key or Google client secret.";
+        "FORGE sign-in has not been connected on this computer yet.\n\n" +
+        "Follow the beginner setup guide at:\n" +
+        "https://github.com/wrm-2/forge-website/blob/main/engine-prototype/AUTH_SETUP.md\n\n" +
+        "Then add your Supabase Project URL and publishable key to:\n" + _settingsPath +
+        "\n\nFor Google sign-in, enable the Google provider in Supabase. " +
+        "For email sign-in, configure the email templates and a sender. " +
+        "Never put a Google client secret, SMTP password, or service_role / sb_secret key in this file.";
 
     public ForgeAuthService()
     {
@@ -54,7 +58,6 @@ public sealed class ForgeAuthService
             IsConfigured =
                 Uri.TryCreate(_supabaseUrl, UriKind.Absolute, out var baseUri) &&
                 baseUri.Scheme == Uri.UriSchemeHttps &&
-                !string.IsNullOrWhiteSpace(_publishableKey) &&
                 !string.IsNullOrWhiteSpace(_publishableKey) &&
                 !_publishableKey.Contains("service_role", StringComparison.OrdinalIgnoreCase) &&
                 !_publishableKey.StartsWith("sb_secret_", StringComparison.OrdinalIgnoreCase);
@@ -92,10 +95,11 @@ public sealed class ForgeAuthService
     {
         EnsureConfigured();
 
-        using var portProbe = new TcpListener(System.Net.IPAddress.Loopback, 0);
-        portProbe.Start();
-        var port = ((System.Net.IPEndPoint)portProbe.LocalEndpoint).Port;
-        portProbe.Stop();
+        // Bind the listener first so the selected loopback port cannot be claimed
+        // by another local process between selecting it and starting the listener.
+        using var listener = new TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
 
         var redirectUri = $"http://127.0.0.1:{port}/auth/callback/";
         var verifier = Base64UrlEncode(RandomNumberGenerator.GetBytes(48));
@@ -107,9 +111,6 @@ public sealed class ForgeAuthService
             $"&redirect_to={Uri.EscapeDataString(redirectUri)}" +
             $"&code_challenge={Uri.EscapeDataString(challenge)}" +
             "&code_challenge_method=s256";
-
-        using var listener = new TcpListener(System.Net.IPAddress.Loopback, port);
-        listener.Start();
 
         try
         {

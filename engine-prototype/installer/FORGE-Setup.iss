@@ -2,7 +2,7 @@
 ; Installs the self-contained FORGE desktop application.
 
 #define AppName "FORGE"
-#define AppVersion "0.1.4-preview"
+#define AppVersion "0.1.5-preview"
 
 [Setup]
 AppId={{A3C7E2D1-9B84-4F60-9D7C-2D9E0B6A31F4}
@@ -17,9 +17,9 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\..\dist
-OutputBaseFilename=FORGE-Setup-0.1.4-preview-Windows-x64
+OutputBaseFilename=FORGE-Setup-0.1.5-preview-Windows-x64
 SetupIconFile=..\Assets\forge.ico
-UninstallDisplayName=FORGE (0.1.4 Preview)
+UninstallDisplayName=FORGE (0.1.5 Preview)
 UninstallDisplayIcon={app}\FORGE.exe
 Uninstallable=yes
 UsePreviousAppDir=yes
@@ -36,8 +36,8 @@ AlwaysRestart=no
 VersionInfoCompany=FORGE Project
 VersionInfoDescription=FORGE Windows desktop preview installer
 VersionInfoProductName=FORGE
-VersionInfoProductVersion=0.1.4.0
-VersionInfoVersion=0.1.4.0
+VersionInfoProductVersion=0.1.5.0
+VersionInfoVersion=0.1.5.0
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
