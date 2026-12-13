@@ -34,7 +34,7 @@ The Inno Setup package installs the complete self-contained FORGE application fo
 
 Install Visual Studio with the .NET desktop development workload, .NET SDK 10.0.106, and Inno Setup 6. Then run `build.ps1`.
 
-The output installer is `../dist/FORGE-Setup-0.1.5-preview-Windows-x64.exe`.
+The output installer is `../dist/FORGE-Setup-0.1.6-preview-Windows-x64.exe`.
 
 The GitHub Actions workflow compiles the WPF application, verifies the artwork resource is embedded, compiles the installer, performs install/shortcut/update/uninstall checks, and publishes the installer as a GitHub prerelease. A hosted runner may not provide a reliable interactive desktop, so it cannot certify a human-visible window launch on every computer.
 
