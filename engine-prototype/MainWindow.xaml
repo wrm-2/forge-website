@@ -19,6 +19,7 @@
         <!-- Full-height monochrome FORGE artwork. -->
         <Grid Grid.Column="0" Background="#0D1116" ClipToBounds="True">
             <Image x:Name="StartupArtwork"
+                   Source="pack://application:,,,/Assets/forge-startup-artwork.jpg"
                    Stretch="UniformToFill"
                    Opacity="0.96"
                    HorizontalAlignment="Center"
