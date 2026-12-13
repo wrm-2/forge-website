@@ -119,9 +119,51 @@ public sealed class ForgeAuthService
         }
     }
 
+    private async Task EnsureGoogleProviderEnabledAsync()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get, new Uri(_supabaseUrl! + "/auth/v1/settings"));
+        request.Headers.TryAddWithoutValidation("apikey", _publishableKey);
+
+        using var response = await Http.SendAsync(request);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                "FORGE couldn't check Google sign-in availability in Supabase. Please review the project settings and try again.");
+        }
+
+        var responseText = await response.Content.ReadAsStringAsync();
+        JsonDocument document;
+        try
+        {
+            document = JsonDocument.Parse(responseText);
+        }
+        catch (JsonException)
+        {
+            throw new InvalidOperationException(
+                "Supabase returned an unexpected response while FORGE checked Google sign-in settings.");
+        }
+
+        using (document)
+        {
+            var root = document.RootElement;
+            var enabled =
+                root.TryGetProperty("external", out var external) &&
+                external.TryGetProperty("google", out var google) &&
+                google.ValueKind == JsonValueKind.True;
+
+            if (!enabled)
+            {
+                throw new InvalidOperationException(
+                    "Google sign-in is not enabled for this FORGE project yet. In Supabase, open Authentication → Sign In / Providers → Google, enable it, and add the Google OAuth Client ID and Client Secret. Use the callback URL shown on that Supabase page in your Google Cloud OAuth client.");
+            }
+        }
+    }
+
     public async Task<ForgeAuthUser> SignInWithGoogleAsync()
     {
         EnsureConfigured();
+        await EnsureGoogleProviderEnabledAsync();
 
         // Bind the listener first so the selected loopback port cannot be claimed
         // by another local process between selecting it and starting the listener.
