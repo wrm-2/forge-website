@@ -3,120 +3,318 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FORGE Engine</title>
-  <meta name="description" content="FORGE is a general-purpose 3D game engine in development.">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="description" content="FORGE is an independent general-purpose 3D game engine in early development.">
+  <title>FORGE — 3D Engine Project</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0d10;
-      --panel: #11151b;
-      --line: #252c35;
-      --muted: #9aa5b2;
-      --text: #f3f5f7;
-      --accent: #d8e0e8;
+      --black: #0b0d10;
+      --white: #f0f2f4;
+      --gray: #a0a8b1;
+      --dim: #707985;
+      --line: #2a3038;
+      --line-strong: #444c56;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, "Segoe UI", Arial, sans-serif;
+      --page: 1180px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0; min-height: 100vh; color: var(--text);
-      background:
-        radial-gradient(ellipse at 50% 12%, rgba(95,117,139,.16), transparent 43%),
-        var(--bg);
-      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0;
+      min-width: 320px;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { width: min(1080px, calc(100% - 40px)); margin: auto; }
-    header {
-      height: 78px; display: flex; align-items: center;
-      justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.07);
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+    .wrap { width: min(var(--page), calc(100% - 64px)); margin: 0 auto; }
+
+    .topbar {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: .16em; }
-    .mark {
-      width: 30px; height: 30px; border: 2px solid #dce3e9;
-      transform: rotate(45deg); position: relative;
+    .identity { display: inline-flex; align-items: center; gap: 13px; }
+    .symbol {
+      width: 25px; height: 25px; position: relative;
+      border: 1px solid #e4e8ec;
     }
-    .mark:after { content: ""; position: absolute; inset: 6px; border: 1px solid #8794a2; }
-    nav { color: var(--muted); font-size: 13px; }
-    main { padding: 112px 0 90px; text-align: center; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 9px;
-      padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px;
-      color: #bac4ce; font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
+    .symbol::before {
+      content: ""; position: absolute; left: 5px; top: 5px;
+      width: 13px; height: 13px; border-top: 2px solid #e4e8ec;
+      border-left: 2px solid #e4e8ec;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #c5a36b; }
-    h1 { margin: 25px 0 12px; font-size: clamp(48px, 9vw, 88px); line-height: 1; letter-spacing: -.075em; }
-    .sub { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: 17px; }
+    .symbol::after {
+      content: ""; position: absolute; right: 4px; bottom: 4px;
+      width: 7px; height: 7px; background: #e4e8ec;
+    }
+    .wordmark { font-size: 15px; font-weight: 800; letter-spacing: .19em; }
+    .wordmark small {
+      margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong);
+      color: var(--dim); font: 10px/1 var(--mono); font-weight: 400; letter-spacing: .12em;
+    }
+    .nav { display: flex; gap: 28px; align-items: center; color: var(--gray); font: 10px/1 var(--mono); letter-spacing: .1em; }
+    .nav a:hover { color: var(--white); }
+    .nav .github { color: var(--white); }
+
+    .hero {
+      padding: 82px 0 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 265px;
+      gap: 52px;
+      align-items: end;
+    }
+    .hero-copy {
+      position: relative;
+      isolation: isolate;
+    }
+    /* A quiet monochrome light bloom behind the title, not a colored gradient. */
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      width: min(760px, 125%);
+      height: 300px;
+      left: -11%;
+      top: -78px;
+      background: radial-gradient(
+        ellipse at 43% 53%,
+        rgba(255, 255, 255, .105) 0%,
+        rgba(255, 255, 255, .055) 29%,
+        rgba(255, 255, 255, .018) 50%,
+        rgba(255, 255, 255, 0) 72%
+      );
+      filter: blur(12px);
+      opacity: .9;
+    }
+    .eyebrow, .section-label, .meta-label, .status-label {
+      color: var(--dim); font: 10px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    }
+    h1 {
+      margin: 18px 0 15px;
+      font-size: clamp(68px, 12.8vw, 150px);
+      line-height: .86;
+      font-weight: 760;
+      letter-spacing: -.085em;
+    }
+    .hero-sub {
+      margin: 26px 0 0;
+      max-width: 580px;
+      color: #c1c7ce;
+      font-size: clamp(16px, 1.8vw, 19px);
+      line-height: 1.65;
+    }
+    .hero-meta {
+      border-top: 1px solid var(--line-strong);
+      align-self: stretch;
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .meta-row { padding: 15px 0 14px; border-bottom: 1px solid var(--line); }
+    .meta-value { margin-top: 5px; font: 12px/1.55 var(--mono); color: #dce1e6; }
+
+    .rule { height: 1px; background: var(--line-strong); }
+    .section { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 52px; padding: 52px 0; }
+    .section-label { padding-top: 5px; }
+    .section-label span { display: block; margin-bottom: 10px; color: #dce1e6; }
+    .section-content { min-width: 0; }
+    .section-content h2 {
+      margin: 0 0 16px; max-width: 690px;
+      font-size: clamp(26px, 3.1vw, 38px); line-height: 1.16;
+      font-weight: 570; letter-spacing: -.045em;
+    }
+    .body-copy { max-width: 730px; margin: 0; color: var(--gray); font-size: 15px; line-height: 1.85; }
+
+    .system-list { border-top: 1px solid var(--line-strong); }
+    .system-row {
+      display: grid; grid-template-columns: 52px 178px minmax(0, 1fr) 96px;
+      gap: 18px; align-items: center; padding: 19px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .system-index { color: var(--dim); font: 11px var(--mono); }
+    .system-name { font-size: 14px; font-weight: 650; }
+    .system-description { color: var(--gray); font-size: 13px; line-height: 1.6; }
+    .system-status { justify-self: end; color: var(--dim); font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+
+    .phase {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+      padding: 25px 0 0; border-top: 1px solid var(--line-strong);
+    }
+    .phase-block + .phase-block { border-left: 1px solid var(--line); padding-left: 28px; }
+    .phase-title { margin: 8px 0 7px; font-size: 17px; font-weight: 600; }
+    .phase-copy { margin: 0; max-width: 440px; color: var(--gray); font-size: 13px; line-height: 1.75; }
+
+    .release {
+      display: flex; align-items: center; justify-content: space-between; gap: 28px;
+      padding: 25px 0 0; border-top: 1px solid var(--line-strong);
+    }
+    .release-title { margin: 0 0 7px; font-size: 17px; font-weight: 620; }
+    .release-copy { margin: 0; color: var(--gray); font-size: 13px; line-height: 1.7; }
     .download {
-      margin-top: 34px; min-height: 56px; padding: 0 25px; border: 1px solid #e2e8ee;
-      border-radius: 7px; background: #e2e8ee; color: #101419;
-      font-size: 12px; font-weight: 800; letter-spacing: .11em; cursor: pointer;
-      transition: transform .15s, background .15s;
+      min-height: 46px; padding: 0 17px; flex: 0 0 auto;
+      border: 1px solid #3d444d; background: transparent; color: #8e98a3;
+      font: 10px var(--mono); letter-spacing: .07em; cursor: not-allowed;
     }
-    .download:hover { transform: translateY(-2px); background: white; }
-    .small { margin-top: 12px; color: #778391; font-size: 12px; }
-    .status {
-      display: none; width: min(470px, 100%); margin: 22px auto 0; padding: 13px 16px;
-      border: 1px solid var(--line); border-radius: 7px; background: var(--panel);
-      color: #c4cdd6; font-size: 13px;
-    }
-    .features {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-      margin-top: 95px; text-align: left;
-    }
-    .feature { padding: 22px; border: 1px solid var(--line); border-radius: 9px; background: rgba(17,21,27,.72); }
-    .feature b { display: block; margin-bottom: 6px; font-size: 14px; }
-    .feature p { margin: 0; color: var(--muted); font-size: 13px; }
+    .download:disabled { opacity: 1; }
     footer {
-      padding: 22px 0; border-top: 1px solid rgba(255,255,255,.07);
-      color: #687482; font-size: 12px; display: flex; justify-content: space-between; gap: 16px;
+      margin-top: 28px; padding: 22px 0 28px;
+      border-top: 1px solid var(--line-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      color: var(--dim); font: 10px/1.5 var(--mono); letter-spacing: .04em;
     }
-    @media (max-width: 650px) {
-      main { padding: 78px 0 65px; }
-      .features { grid-template-columns: 1fr; margin-top: 65px; }
-      nav { display: none; }
-      footer { flex-direction: column; }
+    footer a { color: #c4cbd2; }
+    footer a:hover { color: var(--white); }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(var(--page), calc(100% - 40px)); }
+      .hero { grid-template-columns: 1fr; gap: 38px; padding: 66px 0 48px; }
+      .hero-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .meta-row { border-bottom: 0; border-top: 1px solid var(--line); }
+      .section { grid-template-columns: 1fr; gap: 22px; padding: 40px 0; }
+      .system-row { grid-template-columns: 32px 125px minmax(0, 1fr); gap: 12px; }
+      .system-status { grid-column: 3; justify-self: start; margin-top: -7px; }
+    }
+    @media (max-width: 520px) {
+      .topbar { height: 68px; }
+      .wordmark small { display: none; }
+      .nav { gap: 15px; font-size: 9px; }
+      .hero-meta { grid-template-columns: 1fr; gap: 0; }
+      .meta-row { padding: 11px 0; }
+      .phase { grid-template-columns: 1fr; gap: 22px; }
+      .phase-block + .phase-block { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; }
+      .release { align-items: flex-start; flex-direction: column; }
+      .system-row { grid-template-columns: 28px minmax(0, 1fr); gap: 8px 12px; }
+      .system-description, .system-status { grid-column: 2; }
+      .system-status { margin-top: 0; }
+      footer { align-items: flex-start; flex-direction: column; }
     }
   </style>
 </head>
 <body>
-  <header class="wrap">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><span>FORGE</span></div>
-    <nav>GENERAL-PURPOSE 3D GAME ENGINE</nav>
+  <header class="topbar wrap">
+    <a class="identity" href="#top" aria-label="FORGE home">
+      <span class="symbol" aria-hidden="true"></span>
+      <span class="wordmark">FORGE<small>ENGINE PROJECT</small></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#project">PROJECT</a>
+      <a href="#development">DEVELOPMENT</a>
+      <a class="github" href="https://github.com/wrm-2/forge-website" target="_blank" rel="noopener">GITHUB ↗</a>
+    </nav>
   </header>
 
-  <main class="wrap">
-    <div class="eyebrow"><span class="dot"></span> IN DEVELOPMENT</div>
-    <h1>Build without limits.</h1>
-    <p class="sub">A general-purpose 3D game engine with a custom editor, flexible tools and a focus on performance. FORGE is currently in early development.</p>
-    <button class="download" id="downloadButton">DOWNLOAD WINDOWS FOR FORGE</button>
-    <div class="small">Windows build · Not available yet</div>
-    <div class="status" id="status" role="status" aria-live="polite">
-      The FORGE installer is not ready yet. This button will download the Windows setup file once the first build has been created.
-    </div>
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow">INDEPENDENT SOFTWARE PROJECT&nbsp; / &nbsp;001</div>
+        <h1 id="page-title">FORGE</h1>
+        <p class="hero-sub">A general-purpose 3D game engine in early development. The project is focused on building a standalone editor and runtime for creating games.</p>
+      </div>
+      <aside class="hero-meta" aria-label="Project information">
+        <div class="meta-row">
+          <div class="meta-label">PROJECT STATUS</div>
+          <div class="meta-value">PRE-DEVELOPMENT</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">TARGET PLATFORMS</div>
+          <div class="meta-value">WINDOWS / LINUX</div>
+        </div>
+        <div class="meta-row">
+          <div class="meta-label">CURRENT FOCUS</div>
+          <div class="meta-value">ENGINE ARCHITECTURE</div>
+        </div>
+      </aside>
+    </section>
 
-    <section class="features" aria-label="Planned features">
-      <article class="feature">
-        <b>Custom 3D editor</b>
-        <p>A scene viewport, hierarchy, inspector and asset browser in one workspace.</p>
-      </article>
-      <article class="feature">
-        <b>Flexible engine core</b>
-        <p>Rendering, physics, audio and scripting designed as separate systems.</p>
-      </article>
-      <article class="feature">
-        <b>Windows + Linux</b>
-        <p>Built with cross-platform development in mind from the beginning.</p>
-      </article>
+    <div class="rule"></div>
+
+    <section id="project" class="section">
+      <div class="section-label"><span>01 / OVERVIEW</span>PROJECT</div>
+      <div class="section-content">
+        <h2>One environment for building and running games.</h2>
+        <p class="body-copy">FORGE is being planned as a modular engine with its own editor, asset workflow and runtime. The intended toolset includes 3D rendering, physics, audio, animation, scripting and scene editing. These systems are planned rather than implemented; the first goal is a dependable editor foundation.</p>
+      </div>
+    </section>
+
+    <div class="rule"></div>
+
+    <section class="section">
+      <div class="section-label"><span>02 / SYSTEMS</span>PLANNED SCOPE</div>
+      <div class="section-content">
+        <div class="system-list">
+          <div class="system-row">
+            <div class="system-index">01</div>
+            <div class="system-name">Editor</div>
+            <div class="system-description">Scene viewport, object hierarchy, inspector and asset browser.</div>
+            <div class="system-status">PLANNED</div>
+          </div>
+          <div class="system-row">
+            <div class="system-index">02</div>
+            <div class="system-name">Rendering</div>
+            <div class="system-description">Real-time 3D rendering, materials, lighting and shadows.</div>
+            <div class="system-status">PLANNED</div>
+          </div>
+          <div class="system-row">
+            <div class="system-index">03</div>
+            <div class="system-name">Simulation</div>
+            <div class="system-description">Physics, collision, animation and audio systems.</div>
+            <div class="system-status">PLANNED</div>
+          </div>
+          <div class="system-row">
+            <div class="system-index">04</div>
+            <div class="system-name">Development tools</div>
+            <div class="system-description">Scripting, asset importing, scene data and game builds.</div>
+            <div class="system-status">PLANNED</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rule"></div>
+
+    <section id="development" class="section">
+      <div class="section-label"><span>03 / DEVELOPMENT</span>FIRST MILESTONE</div>
+      <div class="section-content">
+        <div class="phase">
+          <div class="phase-block">
+            <div class="status-label">CURRENT PHASE</div>
+            <div class="phase-title">Architecture and setup</div>
+            <p class="phase-copy">Choosing the core technologies, defining module boundaries and preparing the initial desktop project.</p>
+          </div>
+          <div class="phase-block">
+            <div class="status-label">FIRST PROTOTYPE</div>
+            <div class="phase-title">A usable 3D editor</div>
+            <p class="phase-copy">A desktop window with a 3D viewport, model importing, object transforms and the ability to save and reopen a scene.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rule"></div>
+
+    <section class="section">
+      <div class="section-label"><span>04 / RELEASES</span>DOWNLOADS</div>
+      <div class="section-content">
+        <div class="release">
+          <div>
+            <p class="release-title">No public builds yet.</p>
+            <p class="release-copy">Windows and Linux downloads will be listed here when a build is ready for testing.</p>
+          </div>
+          <button class="download" type="button" disabled>WINDOWS BUILD&nbsp; / &nbsp;NOT AVAILABLE</button>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="wrap">
-    <span>© 2026 FORGE Engine · Independent project</span>
-    <span>Early development · Version 0.0.1 planned</span>
+    <span>FORGE&nbsp; / &nbsp;INDEPENDENT ENGINE PROJECT</span>
+    <span><a href="https://github.com/wrm-2/forge-website" target="_blank" rel="noopener">SOURCE REPOSITORY ↗</a></span>
   </footer>
-
-  <script>
-    document.getElementById("downloadButton").addEventListener("click", function () {
-      document.getElementById("status").style.display = "block";
-    });
-  </script>
 </body>
 </html>
