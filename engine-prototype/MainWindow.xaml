@@ -23,7 +23,7 @@
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
                    RenderOptions.BitmapScalingMode="HighQuality" />
-            <Rectangle Fill="#0806090C" IsHitTestVisible="False" />
+            <Rectangle Fill="#2606090C" IsHitTestVisible="False" />
             <Rectangle IsHitTestVisible="False">
                 <Rectangle.Fill>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -37,10 +37,14 @@
         </Grid>
 
         <Grid Grid.Column="1" Background="#0A0C0E">
-            <Grid Margin="54,40,58,40">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          CanContentScroll="False">
+            <Grid Margin="40,32,40,32"
+                  MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
                 <StackPanel x:Name="WelcomePanel"
                             VerticalAlignment="Center"
-                            MaxWidth="510">
+                            MaxWidth="540" HorizontalAlignment="Stretch">
                     <TextBlock Text="WELCOME TO"
                                Foreground="#F0F2F4"
                                FontSize="42"
@@ -53,18 +57,18 @@
                            HorizontalAlignment="Left"
                            Margin="0,-2,0,22"
                            RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Text="Your creative space for building games."
+                    <TextBlock Text="A focused environment for creating games."
                                Foreground="#DDE2E6"
                                FontSize="21"
                                FontWeight="SemiBold"
                                TextWrapping="Wrap"
                                Margin="0,0,0,12" />
-                    <TextBlock Text="Bring your ideas to life with a standalone game development environment built around creativity, flexibility, and control."
+                    <TextBlock Text="Design, build, and explore your ideas in one independent game development workspace."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
                                LineHeight="24"
                                TextWrapping="Wrap"
-                               MaxWidth="470" />
+                               MaxWidth="500" />
                     <Button Style="{StaticResource PrimaryButton}"
                             Content="GET ME STARTED  〉"
                             HorizontalAlignment="Left"
@@ -82,9 +86,10 @@
                                FontSize="38"
                                FontWeight="SemiBold"
                                Margin="0,0,0,12" />
-                    <TextBlock Text="Use your Google account or verify your email address."
+                    <TextBlock Text="Choose a sign-in method to access your FORGE account."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
+                               TextWrapping="Wrap"
                                Margin="0,0,0,30" />
                     <Button Style="{StaticResource SecondaryButton}"
                             Content="Continue with Google"
@@ -117,9 +122,10 @@
                                FontSize="34"
                                FontWeight="SemiBold"
                                Margin="0,0,0,12" />
-                    <TextBlock Text="We'll email you a secure sign-in link. Open it in your browser to verify your address."
+                    <TextBlock Text="Enter your email address and we'll send you a secure sign-in link. Open the link in your browser to verify your account."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
+                               TextWrapping="Wrap"
                                Margin="0,0,0,24" />
                     <TextBlock Text="EMAIL ADDRESS"
                                Foreground="#9AA3AC"
@@ -170,6 +176,7 @@
                                Text="Please wait while your sign-in is verified."
                                Foreground="{StaticResource MutedBrush}"
                                FontSize="14"
+                               TextWrapping="Wrap"
                                Margin="0,12,0,14" />
                     <TextBlock x:Name="ProgressDots"
                                Text="."
@@ -182,7 +189,7 @@
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
                             MaxWidth="510">
-                    <TextBlock Text="Successfully logged in"
+                    <TextBlock Text="You're signed in to FORGE"
                                Foreground="#F0F2F4"
                                FontSize="34"
                                FontWeight="SemiBold"
@@ -202,7 +209,7 @@
                             Visibility="Collapsed"
                             VerticalAlignment="Center"
                             MaxWidth="510">
-                    <TextBlock Text="Sign-in couldn't be completed"
+                    <TextBlock Text="We couldn't complete sign-in"
                                Foreground="#F0F2F4"
                                FontSize="32"
                                FontWeight="SemiBold"
@@ -220,6 +227,7 @@
                             Click="BackFromError_Click" />
                 </StackPanel>
             </Grid>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </Window>
