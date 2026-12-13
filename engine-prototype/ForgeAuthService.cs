@@ -400,7 +400,7 @@ public sealed class ForgeAuthService
 
         var responseHtml = "<!doctype html><html><head><meta charset='utf-8'><title>FORGE sign-in</title></head>" +
                            "<body style='font-family:Segoe UI,Arial;background:#0b0d10;color:#f0f2f4;padding:48px'>" +
-                           "<h2>You're signed in to FORGE</h2><p>You can close this browser tab and return to the FORGE app.</p></body></html>";
+                           "<h2>Google account verified</h2><p>Return to FORGE. The app is still completing sign-in.</p></body></html>";
         var body = Encoding.UTF8.GetBytes(responseHtml);
         var responseHeader = Encoding.ASCII.GetBytes(
             "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n" +
@@ -500,7 +500,7 @@ public sealed class ForgeAuthService
         {
             using var document = JsonDocument.Parse(responseText);
             var root = document.RootElement;
-            foreach (var property in new[] { "msg", "message", "error_description", "error" })
+            foreach (var property in new[] { "msg", "message", "error_description", "error", "error_code", "code", "details", "hint" })
             {
                 if (root.TryGetProperty(property, out var value) &&
                     value.ValueKind == JsonValueKind.String &&
@@ -513,6 +513,11 @@ public sealed class ForgeAuthService
             // Use a generic error when the service response is not JSON.
         }
 
+        var detail = responseText.Trim();
+        if (detail.Length > 350)
+            detail = detail[..350] + "...";
+        if (!string.IsNullOrWhiteSpace(detail))
+            return $"The sign-in service returned an error ({(int)statusCode}): {detail}";
         return $"The sign-in service returned an error ({(int)statusCode}). Please try again.";
     }
 
