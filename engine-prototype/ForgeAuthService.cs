@@ -449,6 +449,11 @@ public sealed class ForgeAuthService
 
     private static string ExtractErrorMessage(string responseText, HttpStatusCode statusCode)
     {
+        if (responseText.Contains("Unsupported provider", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Google sign-in is not enabled for this FORGE project yet. In Supabase, open Authentication → Sign In / Providers → Google, enable the provider, and add the Google OAuth Client ID and Client Secret. Keep the client secret only in Supabase.";
+        }
+
         try
         {
             using var document = JsonDocument.Parse(responseText);
