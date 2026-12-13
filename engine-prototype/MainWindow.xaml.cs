@@ -125,7 +125,7 @@ public partial class MainWindow : Window
         int at = email.IndexOf('@');
         return at > 0 &&
                at == email.LastIndexOf('@') &&
-               email.IndexOf('.', at + 2, StringComparison.Ordinal) > at + 1 &&
+               email.IndexOf('.', at + 2) > at + 1 &&
                !email.EndsWith('.');
     }
 

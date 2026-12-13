@@ -117,7 +117,6 @@
                       Panel.ZIndex="10"
                       Background="#C9000000">
                     <Border Width="390"
-                            MaxWidth="100%"
                             Padding="26"
                             Background="#15191D"
                             BorderBrush="#3A424A"
@@ -271,7 +270,6 @@
                                        Foreground="#F3F5F6"
                                        FontSize="34"
                                        FontWeight="Bold"
-                                       CharacterSpacing="180"
                                        HorizontalAlignment="Center"
                                        Margin="0,18,0,10" />
                             <TextBlock Text="This sample message is shown inside FORGE. No real email is sent."
@@ -289,7 +287,6 @@
                              Padding="14,9"
                              MaxLength="6"
                              FontSize="20"
-                             CharacterSpacing="220"
                              Foreground="#F0F2F4"
                              Background="#15191D"
                              BorderBrush="#3A424A"
