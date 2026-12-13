@@ -4,10 +4,9 @@
 #define AppName "FORGE Installer Test"
 #define AppVersion "0.1.0-test"
 #define AppVersionNumeric "0.1.0.0"
-#define AppId "B9A4D22C-0B53-4F8C-91D7-8DB8E1C5A744"
 
 [Setup]
-AppId={{#AppId}
+AppId={{B9A4D22C-0B53-4F8C-91D7-8DB8E1C5A744}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
