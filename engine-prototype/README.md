@@ -12,7 +12,7 @@ The first Windows desktop application for FORGE. This is currently a branded sta
 
 ## Windows installer
 
-The Inno Setup package installs the self-contained FORGE.exe per user:
+The Inno Setup package installs the complete self-contained FORGE application folder per user (not a WPF single-file bundle):
 
 - Default location: %LOCALAPPDATA%\Programs\FORGE.
 - Start Menu shortcut is created.
@@ -27,13 +27,13 @@ Keep user projects/settings outside the application install folder. The future a
 
 ## Build locally on Windows
 
-1. Install Visual Studio with the .NET desktop development workload, or the .NET 10 SDK.
+1. Install Visual Studio with the .NET desktop development workload, .NET SDK 10.0.106, and Inno Setup 6.
 2. Install Inno Setup 6.
-3. Run build.ps1 from PowerShell.
+3. Run build.ps1 from PowerShell. The repository global.json pins SDK 10.0.106.
 
-The output installer is ../dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe.
+The output installer is ../dist/FORGE-Setup-0.1.1-preview-Windows-x64.exe.
 
-The GitHub Actions workflow builds the app, compiles the installer, installs it on a Windows runner, verifies shortcuts and uninstall registration, attempts a GUI launch (which may be unavailable in a hosted non-interactive session), tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
+The GitHub Actions workflow uses the pinned SDK, builds a conventional self-contained WPF folder deployment, compiles the installer, installs it on a Windows runner, verifies all app files, shortcuts and uninstall registration, attempts a GUI launch (which may be unavailable in a hosted non-interactive session), tests an in-place update with sample project/settings files, uninstalls it, and checks that user data remains.
 
 ## Engine status
 

@@ -12,9 +12,11 @@ public partial class App : Application
         "FORGE",
         "Logs");
 
+    private static string LogPath => Path.Combine(LogDirectory, "startup.log");
+
     public App()
     {
-        Startup += (_, _) => WriteLog("Application startup.");
+        Startup += (_, _) => WriteLog("Application startup event.");
         Exit += (_, _) => WriteLog("Application exit.");
 
         DispatcherUnhandledException += (_, e) =>
@@ -33,13 +35,37 @@ public partial class App : Application
         };
     }
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        WriteLog("Creating main window.");
+
+        try
+        {
+            var window = new MainWindow();
+            MainWindow = window;
+            window.Show();
+            WriteLog("Main window shown.");
+        }
+        catch (Exception ex)
+        {
+            WriteException("Main window failed to initialize", ex);
+            MessageBox.Show(
+                "FORGE could not open. A startup log was saved here:\n\n" + LogPath,
+                "FORGE startup error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
     internal static void WriteLog(string message)
     {
         try
         {
             Directory.CreateDirectory(LogDirectory);
             File.AppendAllText(
-                Path.Combine(LogDirectory, "startup.log"),
+                LogPath,
                 $"{DateTimeOffset.Now:O} {message}{Environment.NewLine}");
         }
         catch

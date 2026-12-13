@@ -2,7 +2,7 @@
 ; Installs the self-contained FORGE desktop application.
 
 #define AppName "FORGE"
-#define AppVersion "0.1.0-preview"
+#define AppVersion "0.1.1-preview"
 
 [Setup]
 AppId={{A3C7E2D1-9B84-4F60-9D7C-2D9E0B6A31F4}
@@ -17,9 +17,9 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\..\dist
-OutputBaseFilename=FORGE-Setup-0.1.0-preview-Windows-x64
+OutputBaseFilename=FORGE-Setup-0.1.1-preview-Windows-x64
 SetupIconFile=..\Assets\forge.ico
-UninstallDisplayName=FORGE (0.1.0 Preview)
+UninstallDisplayName=FORGE (0.1.1 Preview)
 UninstallDisplayIcon={app}\FORGE.exe
 Uninstallable=yes
 UsePreviousAppDir=yes
@@ -36,8 +36,8 @@ AlwaysRestart=no
 VersionInfoCompany=FORGE Project
 VersionInfoDescription=FORGE Windows desktop preview installer
 VersionInfoProductName=FORGE
-VersionInfoProductVersion=0.1.0.0
-VersionInfoVersion=0.1.0.0
+VersionInfoProductVersion=0.1.1.0
+VersionInfoVersion=0.1.1.0
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -55,7 +55,7 @@ FinishedLabel=FORGE has been installed successfully.
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 
 [Files]
-Source: "..\publish\FORGE.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "*.pdb"
 
 [Icons]
 Name: "{autoprograms}\FORGE\FORGE"; Filename: "{app}\FORGE.exe"; WorkingDir: "{app}"; IconFilename: "{app}\FORGE.exe"
@@ -63,4 +63,4 @@ Name: "{autodesktop}\FORGE"; Filename: "{app}\FORGE.exe"; WorkingDir: "{app}"; I
 
 [Run]
 ; The Finish-page checkbox is checked by default; users may clear it if desired.
-Filename: "{app}\FORGE.exe"; Description: "Launch FORGE"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\FORGE.exe"; WorkingDir: "{app}"; Description: "Launch FORGE"; Flags: postinstall nowait skipifsilent

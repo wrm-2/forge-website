@@ -21,7 +21,7 @@ jobs:
       - name: Install .NET SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '10.0.106'
 
       - name: Install Inno Setup
         shell: powershell
@@ -30,13 +30,15 @@ jobs:
       - name: Publish self-contained FORGE.exe
         shell: pwsh
         run: |
-          dotnet publish engine-prototype/FORGE.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o engine-prototype/publish
+          if ((dotnet --version).Trim() -ne '10.0.106') { throw "Unexpected .NET SDK: $(dotnet --version)" }
+          dotnet publish engine-prototype/FORGE.Desktop.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o engine-prototype/publish
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
-          $exe = 'engine-prototype/publish/FORGE.exe'
-          if (!(Test-Path $exe)) { throw 'FORGE.exe was not created.' }
-          $file = Get-Item $exe
-          if ($file.Length -lt 1000000) { throw "FORGE.exe looks unexpectedly small ($($file.Length) bytes)." }
-          Write-Host "Built $exe ($($file.Length) bytes)."
+          $publish = 'engine-prototype/publish'
+          $required = @('FORGE.exe','FORGE.dll','FORGE.deps.json','FORGE.runtimeconfig.json')
+          foreach ($name in $required) { if (!(Test-Path (Join-Path $publish $name))) { throw "Publish output is missing $name" } }
+          $files = Get-ChildItem $publish -File
+          if ($files.Count -lt 20) { throw "Expected complete self-contained folder publish; found only $($files.Count) files." }
+          Write-Host "Built folder deployment with $($files.Count) files; executable size: $((Get-Item (Join-Path $publish 'FORGE.exe')).Length) bytes."
 
       - name: Compile real Windows setup installer
         shell: powershell
@@ -46,7 +48,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           & $iscc "engine-prototype\installer\FORGE-Setup.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
-          $setup = "dist\FORGE-Setup-0.1.0-preview-Windows-x64.exe"
+          $setup = "dist\FORGE-Setup-0.1.1-preview-Windows-x64.exe"
           if (!(Test-Path $setup)) { throw "Setup installer output missing: $setup" }
           Write-Host "Built $setup"
 
@@ -54,7 +56,7 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $setup = (Resolve-Path "dist\FORGE-Setup-0.1.0-preview-Windows-x64.exe").Path
+          $setup = (Resolve-Path "dist\FORGE-Setup-0.1.1-preview-Windows-x64.exe").Path
           $installDir = Join-Path $env:TEMP 'FORGE-Setup-SmokeTest'
           $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\FORGE\FORGE.lnk'
           $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'FORGE.lnk'
@@ -67,6 +69,7 @@ jobs:
 
           $exe = Join-Path $installDir 'FORGE.exe'
           if (!(Test-Path $exe)) { throw 'Fresh install did not place FORGE.exe in the selected folder.' }
+          foreach ($name in @('FORGE.dll','FORGE.deps.json','FORGE.runtimeconfig.json')) { if (!(Test-Path (Join-Path $installDir $name))) { throw "Installer missed required application file $name" } }
           if (!(Test-Path $startMenu)) { throw 'Start Menu shortcut was not created.' }
           if (!(Test-Path $desktop)) { throw 'Default desktop shortcut was not created.' }
 
@@ -78,7 +81,7 @@ jobs:
             }
           }
 
-          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.0*' }
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.1*' }
           if (!$entry) { throw 'Windows Settings > Apps uninstall registration was not created.' }
 
           # Launch the installed app; startup crashes will fail this check.
@@ -86,7 +89,7 @@ jobs:
           # A process that exits in that headless session is reported, not misrepresented as a GUI pass.
           $appLog = Join-Path $env:LOCALAPPDATA 'FORGE\Logs\startup.log'
           if (Test-Path $appLog) { Remove-Item $appLog -Force }
-          $app = Start-Process -FilePath $exe -PassThru
+          $app = Start-Process -FilePath $exe -WorkingDirectory $installDir -PassThru
           Start-Sleep -Seconds 5
           $app.Refresh()
           if ($app.HasExited) {
@@ -123,23 +126,23 @@ jobs:
           if (!(Test-Path (Join-Path $installDir 'UserData\settings.json'))) { throw 'Uninstall removed user settings.' }
           if (Test-Path $startMenu) { throw 'Uninstall left the Start Menu shortcut behind.' }
           if (Test-Path $desktop) { throw 'Uninstall left the desktop shortcut behind.' }
-          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.0*' }
+          $entry = Get-ChildItem $uninstallRoot | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'FORGE*0.1.1*' }
           if ($entry) { throw 'Uninstall left the Windows Apps registration behind.' }
-          Write-Host 'PASS: fresh install, shortcuts, launch, update, user-data preservation, and uninstall.'
+          Write-Host 'PASS: fresh install, complete app files, shortcuts, update, user-data preservation, and uninstall. GUI launch result reported separately.'
 
       - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: FORGE-Windows-Installer-Preview
-          path: dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe
+          path: dist/FORGE-Setup-0.1.1-preview-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish FORGE Windows preview release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.0-preview
-          name: FORGE 0.1.0 Preview
+          tag_name: v0.1.1-preview
+          name: FORGE 0.1.1 Preview
           body: |
             FORGE Windows desktop preview installer.
             Installs the startup application, creates a desktop shortcut, registers an uninstaller, and offers to launch FORGE on completion.
@@ -148,4 +151,4 @@ jobs:
           prerelease: true
           make_latest: false
           overwrite_files: true
-          files: dist/FORGE-Setup-0.1.0-preview-Windows-x64.exe
+          files: dist/FORGE-Setup-0.1.1-preview-Windows-x64.exe
