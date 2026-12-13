@@ -11,7 +11,7 @@ You do not need to do every part below at once:
 - To test **Google sign-in**, complete Parts 1, 2 and 4.
 - To test both, complete all four parts.
 
-For your first test, you can configure Supabase to send only to an email address that belongs to your Supabase organization. To let normal users receive sign-in emails later, you will need a custom email sender (Part 3B).
+For your first test, leave Supabase's custom SMTP switch turned off. Its built-in testing mailer can send only to authorized email addresses belonging to your Supabase organization, and it has a low sending limit. To let normal users receive sign-in emails later, you will need a custom email sender (Part 3B).
 
 ---
 
@@ -62,27 +62,27 @@ If you cannot find the values in the Connect window, open **Project Settings →
 
 ## Part 3 — Turn on Email sign-in
 
-### Part 3A — Enable the six-digit code
+### Part 3A — Use the default email sign-in link
 
-1. In the Supabase dashboard, open **Authentication**.
-2. Open **Sign In / Providers** (some dashboard layouts label this **Providers**).
-3. Select **Email** and make sure email sign-in is enabled.
-4. Keep **Confirm email** enabled so a new account must verify its email address.
-5. Open **Authentication → Email Templates**.
-6. Select **Magic Link** (also called **Magic Link or OTP** in some layouts).
-7. Set the email subject to:
+1. In the Supabase dashboard, open **Authentication → Sign In / Providers** (some layouts call this **Providers**).
+2. Select **Email** and make sure email sign-in is enabled.
+3. Keep **Confirm email** enabled so new accounts must verify their email address.
+4. Open **Authentication → URL Configuration**.
+5. Under **Redirect URLs** or **Additional Redirect URLs**, add this pattern:
 
-   `Your FORGE sign-in code`
+   `http://127.0.0.1:*/auth/callback/**`
 
-8. Open the file `engine-prototype/auth/email-otp-template.html` in the FORGE GitHub repository. Copy its complete HTML and paste it into the template body.
-9. Save the template.
-10. Repeat steps 6–9 for **Confirm signup**. Use the same HTML template and subject.
+6. Save the redirect URL.
+7. Return to **Authentication → Emails → SMTP Settings** and make sure **Enable custom SMTP** is switched **off**. Save changes if needed.
+8. Leave the default **Magic Link or OTP** and **Confirm signup** email templates as they are. They should use Supabase's `{{ .ConfirmationURL }}` variable to create a clickable sign-in link. Do not paste the six-digit-code HTML template into these templates.
 
-You must update **both** templates. Supabase uses the Magic Link/OTP template for an existing confirmed account, and the Confirm signup template for a new or not-yet-confirmed account. The `{{ .Token }}` placeholder tells Supabase to put the real one-time code in the email. FORGE does not make up the code or display it in the app.
+**Important for testing:** Supabase's built-in mailer only sends to addresses authorized for your Supabase organization, and its default rate limit is currently 2 emails per hour. Use an email address that is an authorized member of the organization for this first test.
+
+When you test in FORGE, enter that email address and choose **Send sign-in link**. Keep FORGE open while it waits. Open the email and click its sign-in link in a browser. The browser should return to FORGE automatically after verification.
 
 ### Part 3B — Choose where the email comes from
 
-**For a first test:** Supabase's built-in testing email service can send only to addresses that are authorized members of your Supabase organization. Try the email address you use with your Supabase organization first.
+**For a first test:** Use the built-in testing email service as described in Part 3A. You do not need to configure a sender address or custom SMTP.
 
 **For other people to sign in:** You need a custom SMTP sender. This is the service that actually delivers the email.
 
@@ -95,7 +95,7 @@ You must update **both** templates. Supabase uses the Magic Link/OTP template fo
 
 Enter SMTP credentials **only in the Supabase dashboard**. Never put them in FORGE, the Windows installer, or GitHub.
 
-When this part is complete, enter your email in FORGE → **Continue with Email** → **Send sign-in code**. The code should arrive in your inbox. Type it into FORGE and choose **Verify and Continue**.
+When you later set up custom SMTP, FORGE can use the same email-link sign-in flow for regular users. Enter the sender and SMTP details supplied by that provider only in the Supabase dashboard.
 
 ---
 
@@ -155,14 +155,14 @@ When this part is complete, restart FORGE and choose **Continue with Google**. Y
 ## If something does not work
 
 - **"Sign-in has not been connected"** — check the Project URL and publishable key in `%LOCALAPPDATA%\FORGE\auth-settings.json`, then restart FORGE.
-- **Email code never arrives** — confirm both email templates contain `{{ .Token }}`. If the address is not a member of your Supabase organization, configure custom SMTP in Part 3B.
+- **Email link never arrives** — make sure custom SMTP is off and that the recipient address is authorized for your Supabase organization. The built-in test mailer does not send to arbitrary addresses.
 - **Google says redirect URI mismatch** — compare the Google client's Authorized redirect URI with the callback shown on the Supabase Google provider page. They must match exactly.
 - **Google says access denied** — check that the Google account you selected was added under Google Auth Platform → Audience → Test users while the app is in Testing.
 - **Browser sign-in succeeds but FORGE shows an error** — check that `http://127.0.0.1:*/auth/callback/` is in Supabase's Redirect URLs list, including the final slash.
 
 ## What is and is not finished in this preview
 
-- The app uses Supabase for real Google OAuth and real email-code verification once the settings above are complete.
+- The app uses Supabase for real Google OAuth and email magic-link verification once the settings above are complete.
 - The session tokens stay in memory only while FORGE is open. Staying signed in after closing and reopening FORGE is not implemented yet.
 - The green **Continue** button after login is still intentionally visual-only.
 - FORGE is still a startup shell. The 3D renderer, editor, asset system, and game runtime are not implemented yet.
